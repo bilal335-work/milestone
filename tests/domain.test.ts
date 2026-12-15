@@ -132,6 +132,12 @@ describe("plan limits", () => {
 });
 
 describe("seed data sanity", () => {
+  it("uses Fernwood Studio as the demo organisation", () => {
+    const { store } = setup();
+    expect(store.organisation.id).toBe("org-fernwood");
+    expect(store.organisation.name).toBe("Fernwood Studio (demo)");
+  });
+
   it("starts on the free plan at the project limit, so limits are visible", () => {
     const { store } = setup();
     expect(store.organisation.plan).toBe("free");

@@ -4,11 +4,11 @@ A client delivery portal for freelancers and small agencies.
 
 Client work usually lives in email threads, chat messages and shared drive links. Clients can't tell what's done, what needs their approval, what they owe, or which file is the final one. Milestone puts all of that in one place: projects, milestones, deliverables, comments, approvals and invoices. Final files stay locked until the linked invoice is paid, so nobody has to chase payment or hand work over early and hope.
 
-I'm building this as a portfolio project, so the demo data is fictional. Northwind Studio and its clients aren't real, and payments in the demo don't move money. The code and the product thinking are the point.
+I'm building this as a portfolio project, so the demo data is fictional. Fernwood Studio and its clients aren't real, and payments in the demo don't move money. The code and the product thinking are the point.
 
 ## Screenshots
 
-These use the demo data, so Northwind Studio and Harbour Dental are made up.
+These use the demo data, so Fernwood Studio and Harbour Dental are made up.
 
 ### Landing page
 
@@ -104,7 +104,7 @@ npm run typecheck
 npm run build
 ```
 
-The tests cover the permission matrix, client isolation, the approval flow, comment access, plan limits, and the payment gate unlocking after an invoice is paid. There are 24 tests at the moment and they all pass.
+The tests cover the permission matrix, client isolation, the approval flow, comment access, plan limits, and the payment gate unlocking after an invoice is paid. There are 25 tests at the moment and they all pass.
 
 ## Architecture notes
 

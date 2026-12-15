@@ -14,29 +14,41 @@ export default async function BillingPage() {
 
   return (
     <Shell user={user}>
-      <h1>Billing and plan</h1>
-      <p className="sub">Your workspace plan and how much of it you're using. Limits are checked on the server, not just hidden in the interface.</p>
-      <div className="grid">
-        <div className="card">
-          <div className="label">Current plan</div>
-          <div className="value">{plan.name}</div>
-          <div className="meta">{plan.priceLabel}</div>
+      <div className="page-head">
+        <div>
+          <h1>Billing and plan</h1>
+          <p className="sub">
+            Your workspace plan and how much of it you're using. Limits are
+            checked on the server, not just hidden in the interface.
+          </p>
         </div>
-        <div className="card">
-          <div className="label">Projects</div>
-          <div className="value">{store.projects.length} / {plan.maxProjects}</div>
+      </div>
+
+      <div className="stat-strip three">
+        <div className="stat-cell">
+          <div className="stat-label">Current plan</div>
+          <div className="stat-value">{plan.name}</div>
+          <div className="stat-sub mono">{plan.priceLabel}</div>
         </div>
-        <div className="card">
-          <div className="label">Clients</div>
-          <div className="value">{store.clients.length} / {plan.maxClients}</div>
+        <div className="stat-cell">
+          <div className="stat-label">Projects</div>
+          <div className="stat-value">
+            {store.projects.length} / {plan.maxProjects}
+          </div>
+        </div>
+        <div className="stat-cell">
+          <div className="stat-label">Clients</div>
+          <div className="stat-value">
+            {store.clients.length} / {plan.maxClients}
+          </div>
         </div>
       </div>
 
       {store.organisation.plan === "free" ? (
         <>
           <h2>Upgrade</h2>
-          <div className="row-card">
-            <p style={{ marginTop: 0 }}>
+          <div className="panel">
+            <p style={{ marginTop: 0, maxWidth: "66ch" }}>
               Pro raises the limits to {PLANS.pro.maxProjects} projects and{" "}
               {PLANS.pro.maxClients} clients for {PLANS.pro.priceLabel}. In
               this demo the upgrade is instant and free, so you can see the
@@ -46,7 +58,10 @@ export default async function BillingPage() {
             {user.role === "owner" ? (
               <UpgradeButton />
             ) : (
-              <p className="meta">Only the workspace owner can change the plan. You're signed in as a team member.</p>
+              <p className="meta" style={{ marginBottom: 0 }}>
+                Only the workspace owner can change the plan. You're signed in
+                as a team member.
+              </p>
             )}
           </div>
         </>

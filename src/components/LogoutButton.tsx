@@ -10,7 +10,7 @@ export default function LogoutButton() {
     router.refresh();
   }
   return (
-    <button type="button" className="secondary" onClick={logout}>
+    <button type="button" className="btn-signout" onClick={logout}>
       Sign out
     </button>
   );

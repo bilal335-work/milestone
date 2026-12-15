@@ -37,16 +37,16 @@ export interface Store {
   audit: AuditEntry[];
 }
 
-const ORG = "org-northwind";
+const ORG = "org-fernwood";
 
 function seed(): Store {
   return {
-    organisation: { id: ORG, name: "Northwind Studio (demo)", plan: "free" },
+    organisation: { id: ORG, name: "Fernwood Studio (demo)", plan: "free" },
     users: [
       {
         id: "user-owner",
         organisationId: ORG,
-        name: "Alex North",
+        name: "Alex Reid",
         email: "owner@demo.milestone.app",
         role: "owner",
         demoPassword: "demo-owner",
@@ -157,7 +157,7 @@ function seed(): Store {
         isFinal: true,
         invoiceId: "inv-1002",
         files: [
-          { id: "f3", fileName: "harbour-dental-site-final.zip", sizeKb: 9210, version: 1, uploadedBy: "Alex North", uploadedAt: "2026-12-13T09:15:00.000Z" },
+          { id: "f3", fileName: "harbour-dental-site-final.zip", sizeKb: 9210, version: 1, uploadedBy: "Alex Reid", uploadedAt: "2026-12-13T09:15:00.000Z" },
         ],
         updatedAt: "2026-12-13T09:15:00.000Z",
       },
@@ -197,7 +197,7 @@ function seed(): Store {
         isFinal: true,
         invoiceId: "inv-1001",
         files: [
-          { id: "f5", fileName: "fern-labels-print.zip", sizeKb: 4310, version: 1, uploadedBy: "Alex North", uploadedAt: "2026-12-08T16:40:00.000Z" },
+          { id: "f5", fileName: "fern-labels-print.zip", sizeKb: 4310, version: 1, uploadedBy: "Alex Reid", uploadedAt: "2026-12-08T16:40:00.000Z" },
         ],
         updatedAt: "2026-12-08T16:40:00.000Z",
       },

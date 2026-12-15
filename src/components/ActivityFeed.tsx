@@ -31,20 +31,28 @@ export default function ActivityFeed({ initial }: { initial: Entry[] }) {
   }, []);
 
   if (entries.length === 0) {
-    return <div className="empty">No activity yet. Approvals, payments and comments will show up here.</div>;
+    return (
+      <div className="empty">
+        No activity yet. Approvals, payments and comments will show up here.
+      </div>
+    );
   }
   return (
-    <div className="list">
+    <div className="sheet">
       {entries.map((entry) => (
-        <div className="row-card" key={entry.id}>
+        <div className="sheet-row" key={entry.id}>
           <div className="row-head">
             <div>
               <div className="row-title">{entry.detail}</div>
-              <div className="meta">
-                {entry.actorName} · {new Date(entry.createdAt).toLocaleString("en-GB")}
+              <div className="meta-row">
+                <span>{entry.actorName}</span>
+                <span className="sep">/</span>
+                <span className="mono">
+                  {new Date(entry.createdAt).toLocaleString("en-GB")}
+                </span>
               </div>
             </div>
-            <span className="badge draft">{entry.action}</span>
+            <span className="badge draft mono">{entry.action}</span>
           </div>
         </div>
       ))}

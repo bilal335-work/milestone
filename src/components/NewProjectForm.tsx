@@ -38,30 +38,49 @@ export default function NewProjectForm({
   }
 
   return (
-    <form onSubmit={submit} className="row-card">
+    <form onSubmit={submit} className="panel">
       <div className="row-title">New project</div>
-      {error && <div className="error" role="alert" style={{ marginTop: 12 }}>{error}</div>}
+      {error && (
+        <div className="error" role="alert" style={{ marginTop: 12 }}>
+          {error}
+        </div>
+      )}
       <div className="field" style={{ marginTop: 12 }}>
         <label htmlFor="name">Project name</label>
-        <input id="name" name="name" required minLength={3} placeholder="e.g. Spring menu redesign" />
+        <input
+          id="name"
+          name="name"
+          required
+          minLength={3}
+          placeholder="e.g. Spring menu redesign"
+        />
       </div>
       <div className="field">
         <label htmlFor="clientId">Client</label>
         <select id="clientId" name="clientId" required>
           {clients.map((c) => (
-            <option key={c.id} value={c.id}>{c.name}</option>
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
           ))}
         </select>
       </div>
       <div className="field">
         <label htmlFor="summary">Summary</label>
-        <textarea id="summary" name="summary" rows={2} placeholder="What are you making, in plain words?" />
+        <textarea
+          id="summary"
+          name="summary"
+          rows={2}
+          placeholder="What are you making, in plain words?"
+        />
       </div>
       <div className="field">
         <label htmlFor="dueDate">Due date</label>
         <input id="dueDate" name="dueDate" type="date" required />
       </div>
-      <button type="submit" disabled={busy}>Create project</button>
+      <button type="submit" disabled={busy}>
+        Create project
+      </button>
     </form>
   );
 }
