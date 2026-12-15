@@ -7,7 +7,9 @@ import CommentForm from "@/components/CommentForm";
 import { CheckIcon, LockIcon, UnlockIcon } from "@/components/Icons";
 import { currentUser } from "@/lib/auth";
 import { allowedTransitions, canDownload, formatMoney, isTeam } from "@/lib/domain";
-import { getStore, visibleProject } from "@/lib/store";
+import { getProjectDetail } from "@/lib/store";
+
+export const dynamic = "force-dynamic";
 
 function initials(name: string): string {
   return name
@@ -26,17 +28,11 @@ export default async function ProjectPage({
   const user = await currentUser();
   if (!user) redirect("/login");
   const { id } = await params;
-  const project = visibleProject(user, id);
-  if (!project) notFound();
-  const store = getStore();
-  const client = store.clients.find((c) => c.id === project.clientId);
-  const milestones = store.milestones.filter((m) => m.projectId === project.id);
-  const deliverables = store.deliverables.filter(
-    (d) => d.projectId === project.id,
-  );
-  const comments = store.comments.filter((c) => c.projectId === project.id);
-  const invoices = store.invoices.filter((i) => i.projectId === project.id);
+  const detail = await getProjectDetail(user, id);
+  if (!detail) notFound();
 
+  const { project, client, milestones, deliverables, comments, invoices } =
+    detail;
   const doneCount = milestones.filter((m) => m.done).length;
   const pct = milestones.length
     ? Math.round((doneCount / milestones.length) * 100)

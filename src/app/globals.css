@@ -636,6 +636,28 @@ textarea:focus {
   margin-bottom: 14px;
 }
 
+.notice {
+  background: var(--surface-tint);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 10px 14px;
+  font-size: 13.5px;
+}
+
+.invite-box {
+  background: var(--accent-soft);
+  border: 1px solid var(--green-line);
+  border-radius: 5px;
+  padding: 12px 14px;
+}
+
+.invite-url-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
 .empty {
   border: 1px dashed var(--line-strong);
   border-radius: var(--radius);

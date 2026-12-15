@@ -1,28 +1,20 @@
 import Link from "next/link";
-import { User } from "@/lib/domain";
-import { getStore, visibleInvoices, visibleProjects } from "@/lib/store";
+import { User, isTeam } from "@/lib/domain";
+import { DEMO_ORG_ID } from "@/lib/demo-data";
+import { getShellSummary } from "@/lib/store";
 import { BrandMark } from "./Icons";
 import LogoutButton from "./LogoutButton";
 import SidebarNav, { NavItem } from "./SidebarNav";
 
-export default function Shell({
+export default async function Shell({
   user,
   children,
 }: {
   user: User;
   children: React.ReactNode;
 }) {
-  const store = getStore();
-  const org = store.organisation;
-  const projectIds = new Set(visibleProjects(user).map((p) => p.id));
-  const approvalCount = store.deliverables.filter(
-    (d) =>
-      projectIds.has(d.projectId) &&
-      (d.status === "in_review" || d.status === "changes_requested"),
-  ).length;
-  const openInvoiceCount = visibleInvoices(user).filter(
-    (i) => i.status === "open",
-  ).length;
+  const { organisation, approvalCount, openInvoiceCount } =
+    await getShellSummary(user);
 
   const navItems: NavItem[] = [
     { href: "/dashboard", label: "Dashboard" },
@@ -32,9 +24,15 @@ export default function Shell({
     { href: "/activity", label: "Activity" },
   ];
 
-  if (user.role !== "client") {
-    navItems.push({ href: "/billing", label: "Billing and plan" });
+  if (isTeam(user)) {
+    navItems.push(
+      { href: "/clients", label: "Clients" },
+      { href: "/team", label: "Team" },
+      { href: "/billing", label: "Billing and plan" },
+    );
   }
+
+  const isDemoWorkspace = organisation.id === DEMO_ORG_ID;
 
   return (
     <div className="shell">
@@ -46,7 +44,7 @@ export default function Shell({
             </span>
             <span className="brand-text">
               <span className="brand">Milestone</span>
-              <span className="org">{org.name}</span>
+              <span className="org">{organisation.name}</span>
             </span>
           </Link>
         </div>
@@ -66,13 +64,15 @@ export default function Shell({
       </nav>
 
       <div className="workspace">
-        <div className="demo-strip">
-          <span className="demo-dot" aria-hidden="true" />
-          <span>
-            Demo workspace. Fernwood Studio and its clients are fictional, and
-            payments here don't move real money.
-          </span>
-        </div>
+        {isDemoWorkspace && (
+          <div className="demo-strip">
+            <span className="demo-dot" aria-hidden="true" />
+            <span>
+              Demo workspace. Fernwood Studio and its clients are fictional, and
+              payments here don't move real money.
+            </span>
+          </div>
+        )}
         <main className="main">{children}</main>
       </div>
     </div>

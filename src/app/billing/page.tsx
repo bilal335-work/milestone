@@ -3,14 +3,19 @@ import Shell from "@/components/Shell";
 import UpgradeButton from "@/components/UpgradeButton";
 import { currentUser } from "@/lib/auth";
 import { PLANS } from "@/lib/domain";
-import { getStore } from "@/lib/store";
+import { getBillingSummary } from "@/lib/store";
+
+export const dynamic = "force-dynamic";
 
 export default async function BillingPage() {
   const user = await currentUser();
   if (!user) redirect("/login");
   if (user.role === "client") redirect("/dashboard");
-  const store = getStore();
-  const plan = PLANS[store.organisation.plan];
+
+  const { organisation, projectCount, clientCount } =
+    await getBillingSummary(user);
+  const planId = organisation?.plan ?? "free";
+  const plan = PLANS[planId];
 
   return (
     <Shell user={user}>
@@ -33,18 +38,18 @@ export default async function BillingPage() {
         <div className="stat-cell">
           <div className="stat-label">Projects</div>
           <div className="stat-value">
-            {store.projects.length} / {plan.maxProjects}
+            {projectCount} / {plan.maxProjects}
           </div>
         </div>
         <div className="stat-cell">
           <div className="stat-label">Clients</div>
           <div className="stat-value">
-            {store.clients.length} / {plan.maxClients}
+            {clientCount} / {plan.maxClients}
           </div>
         </div>
       </div>
 
-      {store.organisation.plan === "free" ? (
+      {planId === "free" ? (
         <>
           <h2>Upgrade</h2>
           <div className="panel">

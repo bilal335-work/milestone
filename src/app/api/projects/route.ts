@@ -13,7 +13,8 @@ const schema = z.object({
 export async function GET() {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
-  return NextResponse.json({ projects: visibleProjects(user) });
+  const projects = await visibleProjects(user);
+  return NextResponse.json({ projects });
 }
 
 export async function POST(request: Request) {
@@ -27,7 +28,7 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
-  const result = createProject(user, parsed.data);
+  const result = await createProject(user, parsed.data);
   if (!result.ok) {
     return NextResponse.json({ error: result.error }, { status: result.status });
   }

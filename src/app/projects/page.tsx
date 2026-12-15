@@ -4,15 +4,31 @@ import Shell from "@/components/Shell";
 import NewProjectForm from "@/components/NewProjectForm";
 import { currentUser } from "@/lib/auth";
 import { isTeam, PLANS } from "@/lib/domain";
-import { getStore, visibleProjects } from "@/lib/store";
+import {
+  getUserOrganisation,
+  visibleClients,
+  visibleDeliverables,
+  visibleMilestones,
+  visibleProjects,
+} from "@/lib/store";
+
+export const dynamic = "force-dynamic";
 
 export default async function ProjectsPage() {
   const user = await currentUser();
   if (!user) redirect("/login");
-  const store = getStore();
-  const projects = visibleProjects(user);
+
+  const [org, projects, clients, deliverables, milestones] = await Promise.all([
+    getUserOrganisation(user),
+    visibleProjects(user),
+    visibleClients(user),
+    visibleDeliverables(user),
+    visibleMilestones(user),
+  ]);
+
   const clientName = (id: string) =>
-    store.clients.find((c) => c.id === id)?.name ?? "";
+    clients.find((c) => c.id === id)?.name ?? "";
+  const plan = org ? PLANS[org.plan] : PLANS.free;
 
   return (
     <Shell user={user}>
@@ -21,7 +37,7 @@ export default async function ProjectsPage() {
           <h1>Projects</h1>
           <p className="sub">
             {isTeam(user)
-              ? `You're on the ${PLANS[store.organisation.plan].name} plan: ${store.projects.length} of ${PLANS[store.organisation.plan].maxProjects} projects used.`
+              ? `You're on the ${plan.name} plan: ${projects.length} of ${plan.maxProjects} projects used.`
               : "Projects we're working on for you."}
           </p>
         </div>
@@ -34,10 +50,10 @@ export default async function ProjectsPage() {
       ) : (
         <div className="sheet">
           {projects.map((p) => {
-            const open = store.deliverables.filter(
+            const open = deliverables.filter(
               (d) => d.projectId === p.id && d.status !== "approved",
             ).length;
-            const ms = store.milestones.filter((m) => m.projectId === p.id);
+            const ms = milestones.filter((m) => m.projectId === p.id);
             const doneCount = ms.filter((m) => m.done).length;
             const pct = ms.length ? Math.round((doneCount / ms.length) * 100) : 0;
             return (
@@ -83,9 +99,20 @@ export default async function ProjectsPage() {
       {isTeam(user) && (
         <>
           <h2>Add a project</h2>
-          <NewProjectForm
-            clients={store.clients.map((c) => ({ id: c.id, name: c.name }))}
-          />
+          {clients.length === 0 ? (
+            <div className="panel">
+              <p style={{ marginTop: 0 }}>
+                Add a client first so you can link the new project to them.
+              </p>
+              <Link href="/clients" className="btn">
+                Add a client
+              </Link>
+            </div>
+          ) : (
+            <NewProjectForm
+              clients={clients.map((c) => ({ id: c.id, name: c.name }))}
+            />
+          )}
         </>
       )}
     </Shell>

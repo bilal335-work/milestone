@@ -1,19 +1,15 @@
-// Demo authentication.
-//
-// Sessions are signed cookies (HMAC SHA-256) so the demo needs no auth
-// service. Passwords are checked against the seeded demo accounts only.
-// This is honest demo auth, not production auth. The roadmap swaps it for
-// hashed passwords, email invites and password reset.
+// Signed httpOnly session cookies and password verification against the database.
 
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
+import { verifyPassword } from "./crypto";
 import { User } from "./domain";
-import { findUserByEmail, findUserById } from "./store";
+import { findUserAuthByEmail, findUserById } from "./store";
 
 const COOKIE = "milestone_session";
 
 function secret(): string {
-  return process.env.SESSION_SECRET ?? "milestone-demo-secret-change-me";
+  return process.env.SESSION_SECRET ?? "milestone-dev-secret-change-me";
 }
 
 function sign(payload: string): string {
@@ -43,13 +39,14 @@ export function readSessionToken(token: string | undefined): string | null {
   }
 }
 
-export function checkDemoLogin(
+export async function authenticateUser(
   email: string,
   password: string,
-): User | null {
-  const user = findUserByEmail(email);
-  if (!user || user.demoPassword !== password) return null;
-  return user;
+): Promise<User | null> {
+  const record = await findUserAuthByEmail(email);
+  if (!record) return null;
+  const ok = await verifyPassword(password, record.passwordHash);
+  return ok ? record.user : null;
 }
 
 export async function setSessionCookie(userId: string): Promise<void> {
@@ -57,6 +54,7 @@ export async function setSessionCookie(userId: string): Promise<void> {
   jar.set(COOKIE, createSessionToken(userId), {
     httpOnly: true,
     sameSite: "lax",
+    secure: process.env.NEXT_PUBLIC_APP_URL?.startsWith("https://") ?? false,
     path: "/",
     maxAge: 60 * 60 * 24 * 7,
   });
@@ -71,5 +69,5 @@ export async function currentUser(): Promise<User | null> {
   const jar = await cookies();
   const userId = readSessionToken(jar.get(COOKIE)?.value);
   if (!userId) return null;
-  return findUserById(userId) ?? null;
+  return findUserById(userId);
 }

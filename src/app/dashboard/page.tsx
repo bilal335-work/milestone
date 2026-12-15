@@ -4,26 +4,37 @@ import Shell from "@/components/Shell";
 import StatusBadge from "@/components/StatusBadge";
 import { currentUser } from "@/lib/auth";
 import { formatMoney, isTeam } from "@/lib/domain";
-import { getStore, visibleInvoices, visibleProjects } from "@/lib/store";
+import {
+  visibleClients,
+  visibleDeliverables,
+  visibleInvoices,
+  visibleMilestones,
+  visibleProjects,
+} from "@/lib/store";
+
+export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
   const user = await currentUser();
   if (!user) redirect("/login");
-  const store = getStore();
-  const projects = visibleProjects(user);
-  const projectIds = new Set(projects.map((p) => p.id));
-  const deliverables = store.deliverables.filter((d) =>
-    projectIds.has(d.projectId),
-  );
+
+  const [projects, deliverables, invoices, milestones, clients] =
+    await Promise.all([
+      visibleProjects(user),
+      visibleDeliverables(user),
+      visibleInvoices(user),
+      visibleMilestones(user),
+      visibleClients(user),
+    ]);
+
   const awaiting = deliverables.filter((d) => d.status === "in_review");
   const changes = deliverables.filter(
     (d) => d.status === "changes_requested",
   );
-  const invoices = visibleInvoices(user);
   const unpaid = invoices.filter((i) => i.status === "open");
   const unpaidTotal = unpaid.reduce((sum, i) => sum + i.amountCents, 0);
   const clientName = (id: string) =>
-    store.clients.find((c) => c.id === id)?.name ?? "";
+    clients.find((c) => c.id === id)?.name ?? "";
 
   return (
     <Shell user={user}>
@@ -57,7 +68,9 @@ export default async function DashboardPage() {
           <div className="stat-label">Unpaid invoices</div>
           <div className="stat-value">{unpaid.length}</div>
           <div className="stat-sub mono">
-            {unpaid.length ? formatMoney(unpaidTotal, "GBP") : "Nothing outstanding"}
+            {unpaid.length
+              ? formatMoney(unpaidTotal, "GBP")
+              : "Nothing outstanding"}
           </div>
         </div>
       </div>
@@ -98,11 +111,16 @@ export default async function DashboardPage() {
 
       <h2>Projects</h2>
       {projects.length === 0 ? (
-        <div className="empty">No projects yet.</div>
+        <div className="empty">
+          No projects yet.{" "}
+          {isTeam(user) && (
+            <Link href="/projects">Create your first project</Link>
+          )}
+        </div>
       ) : (
         <div className="sheet">
           {projects.map((p) => {
-            const ms = store.milestones.filter((m) => m.projectId === p.id);
+            const ms = milestones.filter((m) => m.projectId === p.id);
             const doneCount = ms.filter((m) => m.done).length;
             const pct = ms.length ? Math.round((doneCount / ms.length) * 100) : 0;
             return (

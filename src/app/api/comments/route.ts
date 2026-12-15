@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { currentUser } from "@/lib/auth";
-import { addComment, getStore, visibleProject } from "@/lib/store";
+import { addComment, visibleComments } from "@/lib/store";
 
 const schema = z.object({
   projectId: z.string().min(1),
@@ -13,10 +13,10 @@ export async function GET(request: Request) {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
   const projectId = new URL(request.url).searchParams.get("projectId") ?? "";
-  if (!visibleProject(user, projectId)) {
+  const comments = await visibleComments(user, projectId);
+  if (!comments) {
     return NextResponse.json({ error: "That project doesn't exist." }, { status: 404 });
   }
-  const comments = getStore().comments.filter((c) => c.projectId === projectId);
   return NextResponse.json({ comments });
 }
 
@@ -31,7 +31,7 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
-  const result = addComment(user, parsed.data);
+  const result = await addComment(user, parsed.data);
   if (!result.ok) {
     return NextResponse.json({ error: result.error }, { status: result.status });
   }

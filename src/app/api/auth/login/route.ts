@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { checkDemoLogin, setSessionCookie } from "@/lib/auth";
+import { authenticateUser, setSessionCookie } from "@/lib/auth";
 
 const schema = z.object({
   email: z.string().email("Enter a valid email address."),
@@ -16,10 +16,10 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
-  const user = checkDemoLogin(parsed.data.email, parsed.data.password);
+  const user = await authenticateUser(parsed.data.email, parsed.data.password);
   if (!user) {
     return NextResponse.json(
-      { error: "That email and password don't match a demo account." },
+      { error: "That email and password didn't match an account." },
       { status: 401 },
     );
   }

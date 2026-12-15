@@ -65,8 +65,8 @@ export default function LoginPage() {
       <div className="login-sheet">
         <h1 style={{ fontSize: 28 }}>Sign in</h1>
         <p className="sub" style={{ marginBottom: 16 }}>
-          Pick a demo account below, or type one in yourself. The demo data is
-          fictional.
+          Sign in to your workspace, or pick a fictional demo account below to
+          explore.
         </p>
 
         {error && (
@@ -132,8 +132,8 @@ export default function LoginPage() {
       </div>
 
       <p className="meta" style={{ marginTop: 14 }}>
-        Demo passwords are listed in the README. Real accounts with email
-        invites are on the roadmap.
+        Need a new workspace? <Link href="/signup">Create an account</Link>.
+        Demo passwords are listed in the README.
       </p>
     </main>
   );

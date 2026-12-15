@@ -4,6 +4,8 @@
 // if the API moves out of Next.js.
 
 export type Role = "owner" | "member" | "client";
+export type InviteRole = "member" | "client";
+export type InviteStatus = "pending" | "accepted" | "expired";
 
 export type DeliverableStatus =
   | "draft"
@@ -22,8 +24,6 @@ export interface User {
   role: Role;
   // Only set for client users. Scopes them to one client's work.
   clientId?: string;
-  // Demo only. Real accounts will store a password hash, never plain text.
-  demoPassword: string;
 }
 
 export interface Organisation {
@@ -111,6 +111,7 @@ export interface Comment {
 export interface AuditEntry {
   id: string;
   organisationId: string;
+  clientId?: string;
   actorName: string;
   action: string;
   detail: string;
@@ -145,6 +146,57 @@ export function canViewInvoice(user: User, invoice: Invoice): boolean {
 
 export function canManageProjects(user: User): boolean {
   return isTeam(user);
+}
+
+export function canManageClients(user: User): boolean {
+  return isTeam(user);
+}
+
+export function canInviteUsers(user: User): boolean {
+  return user.role === "owner";
+}
+
+export function canViewAuditEntry(user: User, entry: AuditEntry): boolean {
+  if (entry.organisationId !== user.organisationId) return false;
+  if (isTeam(user)) return true;
+  return Boolean(user.clientId) && entry.clientId === user.clientId;
+}
+
+export function isValidInviteTarget(
+  role: Role,
+  clientId?: string | null,
+): boolean {
+  if (role === "client") return Boolean(clientId);
+  if (role === "member") return !clientId;
+  return false;
+}
+
+export function inviteStatus(
+  invite: { expiresAt: Date | string; acceptedAt?: Date | string | null },
+  now: Date = new Date(),
+): InviteStatus {
+  if (invite.acceptedAt) return "accepted";
+  if (new Date(invite.expiresAt).getTime() <= now.getTime()) return "expired";
+  return "pending";
+}
+
+export function canAcceptInvite(
+  invite: { expiresAt: Date | string; acceptedAt?: Date | string | null },
+  now: Date = new Date(),
+): LimitCheck {
+  if (invite.acceptedAt) {
+    return {
+      ok: false,
+      reason: "This invite has already been used. Try signing in instead.",
+    };
+  }
+  if (new Date(invite.expiresAt).getTime() <= now.getTime()) {
+    return {
+      ok: false,
+      reason: "This invite has expired. Ask the workspace owner for a new link.",
+    };
+  }
+  return { ok: true };
 }
 
 // Only the client the work belongs to can approve it. The team sending

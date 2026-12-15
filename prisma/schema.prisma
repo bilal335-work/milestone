@@ -1,0 +1,197 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Organisation {
+  id           String        @id @default(cuid())
+  name         String
+  plan         String        @default("free")
+  createdAt    DateTime      @default(now())
+  users        User[]
+  clients      Client[]
+  projects     Project[]
+  milestones   Milestone[]
+  deliverables Deliverable[]
+  fileVersions FileVersion[]
+  invoices     Invoice[]
+  comments     Comment[]
+  auditEntries AuditEntry[]
+  invites      Invite[]
+}
+
+model User {
+  id           String       @id @default(cuid())
+  organisationId String
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  name         String
+  email        String       @unique
+  passwordHash String
+  role         String
+  clientId     String?
+  client       Client?      @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  createdAt    DateTime     @default(now())
+  comments     Comment[]
+  invitesSent  Invite[]     @relation("InvitedBy")
+
+  @@index([organisationId])
+  @@index([organisationId, clientId])
+}
+
+model Invite {
+  id             String       @id @default(cuid())
+  organisationId String
+  organisation   Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  email          String
+  role           String
+  clientId       String?
+  client         Client?      @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  tokenHash      String       @unique
+  expiresAt      DateTime
+  acceptedAt     DateTime?
+  invitedById    String
+  invitedBy      User         @relation("InvitedBy", fields: [invitedById], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+
+  @@index([organisationId])
+  @@index([organisationId, email])
+}
+
+model Client {
+  id             String       @id @default(cuid())
+  organisationId String
+  organisation   Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  name           String
+  contactName    String
+  contactEmail   String
+  createdAt      DateTime     @default(now())
+  users          User[]
+  projects       Project[]
+  invoices       Invoice[]
+  invites        Invite[]
+
+  @@index([organisationId])
+}
+
+model Project {
+  id             String        @id @default(cuid())
+  organisationId String
+  organisation   Organisation  @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  clientId       String
+  client         Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  name           String
+  summary        String        @default("")
+  dueDate        String
+  createdAt      DateTime      @default(now())
+  milestones     Milestone[]
+  deliverables   Deliverable[]
+  invoices       Invoice[]
+  comments       Comment[]
+
+  @@index([organisationId])
+  @@index([organisationId, clientId])
+}
+
+model Milestone {
+  id             String       @id @default(cuid())
+  organisationId String
+  organisation   Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  projectId      String
+  project        Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title          String
+  dueDate        String
+  done           Boolean      @default(false)
+
+  @@index([organisationId, projectId])
+}
+
+model Deliverable {
+  id             String        @id @default(cuid())
+  organisationId String
+  organisation   Organisation  @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  projectId      String
+  project        Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  milestoneId    String?
+  title          String
+  description    String        @default("")
+  status         String        @default("draft")
+  isFinal        Boolean       @default(false)
+  invoiceId      String?
+  invoice        Invoice?      @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  updatedAt      DateTime      @default(now())
+  files          FileVersion[]
+  comments       Comment[]
+
+  @@index([organisationId, projectId])
+}
+
+model FileVersion {
+  id             String       @id @default(cuid())
+  organisationId String
+  organisation   Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  deliverableId  String
+  deliverable    Deliverable  @relation(fields: [deliverableId], references: [id], onDelete: Cascade)
+  fileName       String
+  sizeKb         Int
+  version        Int
+  uploadedBy     String
+  uploadedAt     DateTime     @default(now())
+
+  @@index([organisationId, deliverableId])
+}
+
+model Invoice {
+  id             String        @id @default(cuid())
+  organisationId String
+  organisation   Organisation  @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  clientId       String
+  client         Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  projectId      String
+  project        Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  number         String
+  description    String
+  amountCents    Int
+  currency       String        @default("GBP")
+  status         String        @default("open")
+  dueDate        String
+  paidAt         DateTime?
+  deliverables   Deliverable[]
+
+  @@index([organisationId])
+  @@index([organisationId, clientId])
+}
+
+model Comment {
+  id             String       @id @default(cuid())
+  organisationId String
+  organisation   Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  projectId      String
+  project        Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  deliverableId  String?
+  deliverable    Deliverable? @relation(fields: [deliverableId], references: [id], onDelete: SetNull)
+  authorId       String
+  author         User         @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  authorName     String
+  body           String
+  createdAt      DateTime     @default(now())
+
+  @@index([organisationId, projectId])
+}
+
+model AuditEntry {
+  id             String       @id @default(cuid())
+  organisationId String
+  organisation   Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  clientId       String?
+  actorName      String
+  action         String
+  detail         String
+  createdAt      DateTime     @default(now())
+
+  @@index([organisationId, createdAt])
+  @@index([organisationId, clientId, createdAt])
+}

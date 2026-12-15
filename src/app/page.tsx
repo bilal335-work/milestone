@@ -17,8 +17,8 @@ export default function Home() {
             <Link href="/login" className="btn secondary">
               Sign in
             </Link>
-            <Link href="/login" className="btn">
-              Try demo
+            <Link href="/signup" className="btn">
+              Create workspace
             </Link>
           </div>
         </nav>
@@ -38,8 +38,8 @@ export default function Home() {
               <Link className="btn" href="/login">
                 Try the demo
               </Link>
-              <Link className="btn secondary" href="/login">
-                Client demo login
+              <Link className="btn secondary" href="/signup">
+                Create a workspace
               </Link>
             </div>
           </div>
@@ -141,8 +141,8 @@ export default function Home() {
             </div>
           </div>
           <p className="meta" style={{ marginTop: 22 }}>
-            This is a working demo with fictional data. Payments in the demo
-            don't move real money.
+            Demo accounts use fictional data. Payments and plan upgrades are
+            simulated and don't move real money.
           </p>
         </section>
       </main>

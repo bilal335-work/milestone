@@ -4,13 +4,23 @@ import Shell from "@/components/Shell";
 import PayInvoiceButton from "@/components/PayInvoiceButton";
 import { currentUser } from "@/lib/auth";
 import { formatMoney, isTeam } from "@/lib/domain";
-import { getStore, visibleInvoices } from "@/lib/store";
+import {
+  visibleClients,
+  visibleInvoices,
+  visibleProjects,
+} from "@/lib/store";
+
+export const dynamic = "force-dynamic";
 
 export default async function InvoicesPage() {
   const user = await currentUser();
   if (!user) redirect("/login");
-  const store = getStore();
-  const invoices = visibleInvoices(user);
+
+  const [invoices, projects, clients] = await Promise.all([
+    visibleInvoices(user),
+    visibleProjects(user),
+    visibleClients(user),
+  ]);
 
   return (
     <Shell user={user}>
@@ -30,10 +40,8 @@ export default async function InvoicesPage() {
       ) : (
         <div className="sheet">
           {invoices.map((invoice) => {
-            const project = store.projects.find(
-              (p) => p.id === invoice.projectId,
-            );
-            const client = store.clients.find((c) => c.id === invoice.clientId);
+            const project = projects.find((p) => p.id === invoice.projectId);
+            const client = clients.find((c) => c.id === invoice.clientId);
             return (
               <div className="sheet-row" key={invoice.id}>
                 <div className="invoice-row">

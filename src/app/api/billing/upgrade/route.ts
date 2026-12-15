@@ -7,7 +7,7 @@ import { upgradePlanDemo } from "@/lib/store";
 export async function POST() {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
-  const result = upgradePlanDemo(user);
+  const result = await upgradePlanDemo(user);
   if (!result.ok) {
     return NextResponse.json({ error: result.error }, { status: result.status });
   }

@@ -2,22 +2,14 @@ import { redirect } from "next/navigation";
 import Shell from "@/components/Shell";
 import ActivityFeed from "@/components/ActivityFeed";
 import { currentUser } from "@/lib/auth";
-import { isTeam } from "@/lib/domain";
-import { getStore, visibleProjects } from "@/lib/store";
+import { visibleActivity } from "@/lib/store";
+
+export const dynamic = "force-dynamic";
 
 export default async function ActivityPage() {
   const user = await currentUser();
   if (!user) redirect("/login");
-  const store = getStore();
-  const initial = isTeam(user)
-    ? store.audit.slice(0, 30)
-    : store.audit
-        .filter(
-          (entry) =>
-            visibleProjects(user).some((p) => entry.detail.includes(p.name)) ||
-            entry.actorName === user.name,
-        )
-        .slice(0, 30);
+  const initial = await visibleActivity(user, 30);
 
   return (
     <Shell user={user}>

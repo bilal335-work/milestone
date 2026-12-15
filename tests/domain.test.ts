@@ -1,17 +1,22 @@
 import { describe, expect, it } from "vitest";
 import {
+  canAcceptInvite,
   canDownload,
+  canInviteUsers,
   canReviewDeliverable,
+  canViewAuditEntry,
   canViewInvoice,
   canViewProject,
   checkClientLimit,
   checkProjectLimit,
+  inviteStatus,
+  isValidInviteTarget,
   isValidTransition,
 } from "@/lib/domain";
-import { getStore, resetStore } from "@/lib/store";
+import { buildDemoSeedData } from "@/lib/demo-data";
 
 function setup() {
-  const store = resetStore();
+  const store = buildDemoSeedData();
   const byEmail = (email: string) =>
     store.users.find((u) => u.email === email)!;
   return {
@@ -60,6 +65,16 @@ describe("permissions and tenant isolation", () => {
     expect(canReviewDeliverable(fernClient, website)).toBe(false);
     expect(canReviewDeliverable(owner, website)).toBe(false);
     expect(canReviewDeliverable(member, website)).toBe(false);
+  });
+
+  it("scopes activity entries by organisation and client", () => {
+    const { store, owner, harbourClient, fernClient } = setup();
+    const fernEntry = store.audit.find((a) => a.id === "a1")!;
+    const harbourEntry = store.audit.find((a) => a.id === "a2")!;
+    expect(canViewAuditEntry(owner, fernEntry)).toBe(true);
+    expect(canViewAuditEntry(fernClient, fernEntry)).toBe(true);
+    expect(canViewAuditEntry(harbourClient, fernEntry)).toBe(false);
+    expect(canViewAuditEntry(harbourClient, harbourEntry)).toBe(true);
   });
 });
 
@@ -131,6 +146,41 @@ describe("plan limits", () => {
   });
 });
 
+describe("invite rules", () => {
+  it("allows only owners to send invites", () => {
+    const { owner, member, harbourClient } = setup();
+    expect(canInviteUsers(owner)).toBe(true);
+    expect(canInviteUsers(member)).toBe(false);
+    expect(canInviteUsers(harbourClient)).toBe(false);
+  });
+
+  it("requires a clientId for client invites and forbids it for team members", () => {
+    expect(isValidInviteTarget("client", "client-harbour")).toBe(true);
+    expect(isValidInviteTarget("client", undefined)).toBe(false);
+    expect(isValidInviteTarget("member", undefined)).toBe(true);
+    expect(isValidInviteTarget("member", "client-harbour")).toBe(false);
+    expect(isValidInviteTarget("owner", undefined)).toBe(false);
+  });
+
+  it("checks invite expiry and prior acceptance", () => {
+    const now = new Date("2026-12-15T12:00:00.000Z");
+    const valid = { expiresAt: "2026-12-20T12:00:00.000Z", acceptedAt: null };
+    const expired = { expiresAt: "2026-12-15T11:00:00.000Z", acceptedAt: null };
+    const used = {
+      expiresAt: "2026-12-20T12:00:00.000Z",
+      acceptedAt: "2026-12-14T12:00:00.000Z",
+    };
+
+    expect(inviteStatus(valid, now)).toBe("pending");
+    expect(inviteStatus(expired, now)).toBe("expired");
+    expect(inviteStatus(used, now)).toBe("accepted");
+
+    expect(canAcceptInvite(valid, now).ok).toBe(true);
+    expect(canAcceptInvite(expired, now).ok).toBe(false);
+    expect(canAcceptInvite(used, now).ok).toBe(false);
+  });
+});
+
 describe("seed data sanity", () => {
   it("uses Fernwood Studio as the demo organisation", () => {
     const { store } = setup();
@@ -142,6 +192,6 @@ describe("seed data sanity", () => {
     const { store } = setup();
     expect(store.organisation.plan).toBe("free");
     expect(checkProjectLimit("free", store.projects.length).ok).toBe(false);
-    expect(getStore().projects.length).toBe(3);
+    expect(store.projects.length).toBe(3);
   });
 });

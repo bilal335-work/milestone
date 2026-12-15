@@ -19,7 +19,7 @@ export async function POST(
     return NextResponse.json({ error: "That status change isn't valid." }, { status: 400 });
   }
   const { id } = await params;
-  const result = transitionDeliverable(user, id, parsed.data.to);
+  const result = await transitionDeliverable(user, id, parsed.data.to);
   if (!result.ok) {
     return NextResponse.json({ error: result.error }, { status: result.status });
   }

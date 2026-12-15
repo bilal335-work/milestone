@@ -5,15 +5,20 @@ import StatusBadge from "@/components/StatusBadge";
 import DeliverableActions from "@/components/DeliverableActions";
 import { currentUser } from "@/lib/auth";
 import { allowedTransitions, isTeam } from "@/lib/domain";
-import { getStore, visibleProjects } from "@/lib/store";
+import { visibleDeliverables, visibleProjects } from "@/lib/store";
+
+export const dynamic = "force-dynamic";
 
 export default async function ApprovalsPage() {
   const user = await currentUser();
   if (!user) redirect("/login");
-  const store = getStore();
-  const projects = visibleProjects(user);
+
+  const [projects, deliverables] = await Promise.all([
+    visibleProjects(user),
+    visibleDeliverables(user),
+  ]);
   const byId = new Map(projects.map((p) => [p.id, p]));
-  const queue = store.deliverables.filter(
+  const queue = deliverables.filter(
     (d) => byId.has(d.projectId) && d.status !== "approved" && d.status !== "draft",
   );
 
