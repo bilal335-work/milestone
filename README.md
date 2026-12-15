@@ -8,13 +8,37 @@ I'm building this as a portfolio project, so the demo data is fictional. Northwi
 
 ## Screenshots
 
-Screenshots will go here once the interface settles. Planned shots:
+These use the demo data, so Northwind Studio and Harbour Dental are made up.
 
-- Dashboard with approval and unpaid invoice queues
-- Project page with milestones, deliverables and file versions
-- Client view of an approval request
-- Invoice page showing a locked final file unlocking after payment
-- Activity log
+### Landing page
+
+![Milestone landing page](docs/screenshots/landing-page.png)
+
+*The landing page.*
+
+### Client dashboard
+
+![Client dashboard for the Harbour Dental demo account](docs/screenshots/client-dashboard.png)
+
+*What the client sees after logging in.*
+
+### Project detail, deliverables and comments
+
+![Project detail page with milestones, deliverables and comments](docs/screenshots/project-detail.png)
+
+*A project page. The final archive stays locked until its invoice is paid.*
+
+### Approvals queue
+
+![Approvals queue showing a deliverable waiting for client review](docs/screenshots/approvals-queue.png)
+
+*Work waiting for the client to approve or send back.*
+
+### Invoices page
+
+![Invoices page showing an open demo invoice](docs/screenshots/invoices-page.png)
+
+*Invoices. Paying here is a demo action, no card is charged.*
 
 ## What works today
 
