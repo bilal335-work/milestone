@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { BrandMark } from "@/components/Icons";
+import AuthSheet from "@/components/AuthSheet";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -34,19 +34,13 @@ export default function SignupPage() {
   }
 
   return (
-    <main className="login-wrap">
-      <div style={{ marginBottom: 18 }}>
-        <Link href="/" className="landing-brand">
-          <span className="landing-brand-mark">
-            <BrandMark size={19} />
-          </span>
-          <span>Milestone</span>
-        </Link>
-      </div>
-
-      <div className="login-sheet">
-        <div className="login-kicker">New workspace</div>
-        <h1 style={{ fontSize: 28 }}>Create a workspace</h1>
+    <AuthSheet kicker="New workspace"
+      footer={
+        <p className="meta" style={{ marginTop: 14 }}>
+          Already have an account? <Link href="/login">Sign in</Link>.
+        </p>
+      }>
+        <h1 className="auth-title">Create a workspace</h1>
         <p className="sub" style={{ marginBottom: 16 }}>
           You'll start as the workspace owner. You can add clients and invite
           team members next.
@@ -117,11 +111,6 @@ export default function SignupPage() {
             Create workspace
           </button>
         </form>
-      </div>
-
-      <p className="meta" style={{ marginTop: 14 }}>
-        Already have an account? <Link href="/login">Sign in</Link>.
-      </p>
-    </main>
+    </AuthSheet>
   );
 }

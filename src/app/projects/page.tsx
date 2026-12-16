@@ -54,7 +54,7 @@ export default async function ProjectsPage() {
             : "Your studio will add your project here when work starts."}
         </div>
       ) : (
-        <div className="sheet">
+        <div className="sheet numbered">
           <div className="sheet-head-row">
             <span>Project &amp; open work</span>
             <span>Milestones</span>

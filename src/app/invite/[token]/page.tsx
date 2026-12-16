@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BrandMark } from "@/components/Icons";
+import AuthSheet from "@/components/AuthSheet";
 import AcceptInviteForm from "@/components/AcceptInviteForm";
 import { currentUser } from "@/lib/auth";
 import { lookupInviteByToken } from "@/lib/accounts";
@@ -18,21 +18,10 @@ export default async function InvitePage({
   ]);
 
   return (
-    <main className="login-wrap">
-      <div style={{ marginBottom: 18 }}>
-        <Link href="/" className="landing-brand">
-          <span className="landing-brand-mark">
-            <BrandMark size={19} />
-          </span>
-          <span>Milestone</span>
-        </Link>
-      </div>
-
-      <div className="login-sheet">
-        <div className="login-kicker">Workspace invite</div>
+    <AuthSheet kicker="Workspace invite">
         {!result.ok ? (
           <>
-            <h1 style={{ fontSize: 28 }}>Invite unavailable</h1>
+            <h1 className="auth-title">Invite unavailable</h1>
             <p className="sub" style={{ marginBottom: 18 }}>
               {result.error}
             </p>
@@ -42,7 +31,7 @@ export default async function InvitePage({
           </>
         ) : (
           <>
-            <h1 style={{ fontSize: 28 }}>
+            <h1 className="auth-title">
               Join {result.value.organisationName}
             </h1>
             <p className="sub" style={{ marginBottom: 16 }}>
@@ -62,7 +51,6 @@ export default async function InvitePage({
             <AcceptInviteForm token={token} email={result.value.email} />
           </>
         )}
-      </div>
-    </main>
+    </AuthSheet>
   );
 }

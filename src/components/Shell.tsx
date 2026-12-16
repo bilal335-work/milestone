@@ -51,6 +51,9 @@ export default async function Shell({
 
   return (
     <div className="shell">
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
       <nav className="sidebar" aria-label="Main">
         <div className="sidebar-top">
           <Link href="/dashboard" className="brand-row">
@@ -68,10 +71,22 @@ export default async function Shell({
 
         <div className="spacer" />
         <div className="sidebar-footer">
-          <div className="who">
-            <div className="who-name">{user.name}</div>
-            <div className="who-role">
-              {user.role === "client" ? "Client account" : `${user.role} account`}
+          <div className="title-block-footer">
+            <div className="tb-cell">
+              <div className="tb-label">Signed in as</div>
+              <div className="tb-value">{user.name}</div>
+            </div>
+            <div className="tb-row">
+              <div className="tb-cell">
+                <div className="tb-label">Role</div>
+                <div className="tb-value">
+                  {user.role === "client" ? "Client" : user.role}
+                </div>
+              </div>
+              <div className="tb-cell">
+                <div className="tb-label">Workspace</div>
+                <div className="tb-value">{organisation.name}</div>
+              </div>
             </div>
           </div>
           <LogoutButton />
@@ -81,14 +96,14 @@ export default async function Shell({
       <div className="workspace">
         {isDemoWorkspace && (
           <div className="demo-strip">
-            <span className="demo-dot" aria-hidden="true" />
+            <span className="demo-tag">Demo</span>
             <span>
-              Demo workspace. Fernwood Studio and its clients are fictional, and
-              payments here don't move real money.
+              Fernwood Studio and its clients are fictional, and payments
+              here do not move real money.
             </span>
           </div>
         )}
-        <main className="main">{children}</main>
+        <main className="main" id="main">{children}</main>
       </div>
     </div>
   );

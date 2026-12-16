@@ -43,20 +43,38 @@ export default async function ProjectPage({
         <span>{project.name}</span>
       </div>
 
-      <div className="page-head">
-        <div>
-          <div className="page-kicker">Project record</div>
-          <h1>{project.name}</h1>
-          <div className="meta-row">
-            <span>{client?.name}</span>
-            <span className="sep">/</span>
-            <span className="mono">due {project.dueDate}</span>
+      <div className="title-block-head">
+        <div className="title-block-main">
+          <div>
+            <div className="page-kicker">Project record</div>
+            <h1>{project.name}</h1>
+            <p className="sub" style={{ marginBottom: 0 }}>{project.summary}</p>
+          </div>
+          <MilestoneTrack items={milestones} unit="milestones" />
+        </div>
+        <div className="title-block-cells">
+          <div className="title-block-cell">
+            <div className="title-block-cell-key">Client</div>
+            <div className="title-block-cell-val">{client?.name ?? "Not set"}</div>
+          </div>
+          <div className="title-block-cell">
+            <div className="title-block-cell-key">Due</div>
+            <div className="title-block-cell-val">{project.dueDate}</div>
+          </div>
+          <div className="title-block-cell">
+            <div className="title-block-cell-key">Milestones</div>
+            <div className="title-block-cell-val">
+              {milestones.filter((m) => m.done).length} of {milestones.length} done
+            </div>
+          </div>
+          <div className="title-block-cell">
+            <div className="title-block-cell-key">Deliverables</div>
+            <div className="title-block-cell-val">
+              {deliverables.length} on sheet
+            </div>
           </div>
         </div>
-        <MilestoneTrack items={milestones} unit="milestones" />
       </div>
-
-      <p style={{ marginTop: 0, maxWidth: "68ch" }}>{project.summary}</p>
 
       <h2>Milestones</h2>
       {milestones.length === 0 ? (
@@ -65,37 +83,28 @@ export default async function ProjectPage({
           listed here once added.
         </div>
       ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Milestone</th>
-                <th>Due</th>
-                <th className="num-right">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {milestones.map((m) => (
-                <tr key={m.id}>
-                  <td style={{ fontWeight: 500 }}>{m.title}</td>
-                  <td className="mono">{m.dueDate}</td>
-                  <td className="num-right">
-                    {m.done ? (
-                      <span className="badge approved">
-                        <CheckIcon size={12} />
-                        Done
-                      </span>
-                    ) : (
-                      <span className="badge draft">
-                        <span className="badge-dot" aria-hidden="true" />
-                        To do
-                      </span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="milestone-rail">
+          {milestones.map((m, index) => {
+            const current = !m.done && milestones.slice(0, index).every((x) => x.done);
+            return (
+              <div
+                key={m.id}
+                className={`milestone-station${m.done ? " done" : current ? " current" : ""}`}
+              >
+                <div className="milestone-station-top" aria-hidden="true">
+                  <span className="milestone-node">
+                    {m.done ? <CheckIcon size={10} /> : null}
+                  </span>
+                  <span className="milestone-line" />
+                </div>
+                <div className="milestone-station-title">{m.title}</div>
+                <div className="milestone-station-meta">
+                  <span>due {m.dueDate}</span>
+                  <span>{m.done ? "Done" : current ? "Current" : "To do"}</span>
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
 
@@ -114,7 +123,12 @@ export default async function ProjectPage({
               0,
             );
             return (
-              <div className="panel" key={d.id}>
+              <div className="panel approval-sheet" key={d.id}>
+                <div className="approval-sheet-bar">
+                  <span>Approval sheet</span>
+                  <span>{d.isFinal ? "Final files" : "For review"}</span>
+                </div>
+                <div className="approval-sheet-body">
                 <div className="row-head">
                   <div>
                     <div className="row-title">{d.title}</div>
@@ -207,6 +221,7 @@ export default async function ProjectPage({
                   deliverableId={d.id}
                   transitions={allowedTransitions(user, project, d)}
                 />
+                </div>
               </div>
             );
           })}

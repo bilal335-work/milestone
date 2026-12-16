@@ -85,32 +85,24 @@ export default async function InvoicesPage() {
             return (
               <article className="invoice-doc" key={invoice.id}>
                 <div className="invoice-doc-head">
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 10,
-                      flexWrap: "wrap",
-                    }}
-                  >
-                    <span className="invoice-num">{invoice.number}</span>
-                    {client && (
-                      <>
-                        <span className="sep">/</span>
-                        <span className="meta" style={{ marginTop: 0 }}>
-                          {client.name}
-                        </span>
-                      </>
-                    )}
+                  <div className="invoice-doc-cell">
+                    <div className="invoice-doc-cell-key">Invoice</div>
+                    <div className="invoice-doc-cell-val">{invoice.number}</div>
                   </div>
-                  <span className={`badge ${invoice.status}`}>
-                    <span className="badge-dot" aria-hidden="true" />
-                    {invoice.status === "paid"
-                      ? "Paid"
-                      : invoice.status === "void"
-                        ? "Void"
-                        : "Open"}
-                  </span>
+                  <div className="invoice-doc-cell">
+                    <div className="invoice-doc-cell-key">Client</div>
+                    <div className="invoice-doc-cell-val">{client?.name ?? "Not set"}</div>
+                  </div>
+                  <div className="invoice-doc-cell">
+                    <div className="invoice-doc-cell-key">Due</div>
+                    <div className="invoice-doc-cell-val">{invoice.dueDate}</div>
+                  </div>
+                  <div className="invoice-doc-cell">
+                    <span className={`badge ${invoice.status}`}>
+                      <span className="badge-dot" aria-hidden="true" />
+                      {invoice.status === "paid" ? "Paid" : invoice.status === "void" ? "Void" : "Open"}
+                    </span>
+                  </div>
                 </div>
 
                 <div className="invoice-doc-body">

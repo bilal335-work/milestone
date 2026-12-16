@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { Archivo, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { Barlow, Barlow_Semi_Condensed, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 
-const display = Archivo({
+const display = Barlow_Semi_Condensed({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["500", "600", "700"],
   variable: "--font-display",
 });
 
-const sans = IBM_Plex_Sans({
+const sans = Barlow({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
   variable: "--font-sans",

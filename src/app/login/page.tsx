@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { BrandMark } from "@/components/Icons";
+import AuthSheet from "@/components/AuthSheet";
 
 const DEMO_ACCOUNTS = [
   {
@@ -52,19 +52,16 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="login-wrap">
-      <div style={{ marginBottom: 18 }}>
-        <Link href="/" className="landing-brand">
-          <span className="landing-brand-mark">
-            <BrandMark size={19} />
-          </span>
-          <span>Milestone</span>
-        </Link>
-      </div>
-
-      <div className="login-sheet">
-        <div className="login-kicker">Workspace access</div>
-        <h1 style={{ fontSize: 28 }}>Sign in</h1>
+    <AuthSheet
+      kicker="Workspace access"
+      footer={
+        <p className="meta" style={{ marginTop: 14 }}>
+          Need a new workspace? <Link href="/signup">Create an account</Link>.
+          Demo passwords are listed in the README.
+        </p>
+      }
+    >
+        <h1 className="auth-title">Sign in</h1>
         <p className="sub" style={{ marginBottom: 16 }}>
           Sign in to your workspace, or pick a fictional demo account below to
           explore.
@@ -134,12 +131,6 @@ export default function LoginPage() {
             Sign in
           </button>
         </form>
-      </div>
-
-      <p className="meta" style={{ marginTop: 14 }}>
-        Need a new workspace? <Link href="/signup">Create an account</Link>.
-        Demo passwords are listed in the README.
-      </p>
-    </main>
+    </AuthSheet>
   );
 }

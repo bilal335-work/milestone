@@ -38,22 +38,20 @@ export default function ActivityFeed({ initial }: { initial: Entry[] }) {
     );
   }
   return (
-    <div className="sheet">
+    <div className="activity-log" aria-live="polite">
       {entries.map((entry) => (
-        <div className="sheet-row" key={entry.id}>
-          <div className="row-head">
-            <div>
-              <div className="row-title">{entry.detail}</div>
-              <div className="meta-row">
-                <span>{entry.actorName}</span>
-                <span className="sep">/</span>
-                <span className="mono">
-                  {new Date(entry.createdAt).toLocaleString("en-GB")}
-                </span>
-              </div>
-            </div>
-            <span className="badge draft mono">{entry.action}</span>
+        <div className="activity-entry" key={entry.id}>
+          <span className="activity-rail-dot" aria-hidden="true" />
+          <div className="activity-time">
+            {new Date(entry.createdAt).toLocaleString("en-GB")}
           </div>
+          <div className="activity-body">
+            <div className="row-title">{entry.detail}</div>
+            <div className="meta-row">
+              <span>{entry.actorName}</span>
+            </div>
+          </div>
+          <span className="badge draft mono">{entry.action}</span>
         </div>
       ))}
     </div>
