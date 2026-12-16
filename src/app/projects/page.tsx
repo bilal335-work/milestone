@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import Shell from "@/components/Shell";
 import NewProjectForm from "@/components/NewProjectForm";
 import MilestoneTrack from "@/components/MilestoneTrack";
+import ScrollMemory from "@/components/ScrollMemory";
 import { currentUser } from "@/lib/auth";
 import { isTeam, PLANS } from "@/lib/domain";
 import {
@@ -47,7 +48,10 @@ export default async function ProjectsPage() {
 
       {projects.length === 0 ? (
         <div className="empty">
-          No projects yet. {isTeam(user) ? "Create the first one below." : ""}
+          No projects yet.{" "}
+          {isTeam(user)
+            ? "Create the first one below."
+            : "Your studio will add your project here when work starts."}
         </div>
       ) : (
         <div className="sheet">
@@ -65,7 +69,9 @@ export default async function ProjectsPage() {
                 <div className="row-head">
                   <div>
                     <div className="row-title">
-                      <Link href={`/projects/${p.id}`}>{p.name}</Link>
+                      <ScrollMemory>
+                        <Link href={`/projects/${p.id}`}>{p.name}</Link>
+                      </ScrollMemory>
                     </div>
                     <div className="meta-row">
                       <span>{clientName(p.clientId)}</span>

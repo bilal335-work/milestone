@@ -70,12 +70,6 @@ export default function LoginPage() {
           explore.
         </p>
 
-        {error && (
-          <div className="error" role="alert">
-            {error}
-          </div>
-        )}
-
         <div className="demo-logins">
           {DEMO_ACCOUNTS.map((account) => (
             <button
@@ -103,7 +97,7 @@ export default function LoginPage() {
         <form
           onSubmit={(event) => {
             event.preventDefault();
-            login(email, password);
+            login(email.trim(), password);
           }}
         >
           <div className="field">
@@ -111,8 +105,12 @@ export default function LoginPage() {
             <input
               id="email"
               type="email"
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              onBlur={(e) => {
+                if (e.currentTarget.value.trim()) e.currentTarget.reportValidity();
+              }}
               required
             />
           </div>
@@ -121,11 +119,17 @@ export default function LoginPage() {
             <input
               id="password"
               type="password"
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
             />
           </div>
+          {error && (
+            <div className="error" role="alert">
+              {error}
+            </div>
+          )}
           <button type="submit" disabled={busy} style={{ width: "100%" }}>
             Sign in
           </button>

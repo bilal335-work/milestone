@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrandMark, LockIcon } from "@/components/Icons";
+import MagneticHeadline from "@/components/MagneticHeadline";
 import { PLANS } from "@/lib/domain";
 
 export default function Home() {
@@ -31,7 +32,7 @@ export default function Home() {
               <span className="hero-kicker-dot" aria-hidden="true" />
               <span>Client delivery portal for small studios</span>
             </div>
-            <h1>Client work, approvals and final files in one place.</h1>
+            <MagneticHeadline text="Client work, approvals and final files in one place." />
             <p className="sub">
               Small agencies and freelancers lose track of client work in email
               threads and chat messages. Milestone gives every project a home:
@@ -39,11 +40,11 @@ export default function Home() {
               final files that unlock when the invoice is paid.
             </p>
             <div className="actions">
-              <Link className="btn" href="/login">
-                Try the demo
+              <Link className="btn" href="/signup">
+                Create workspace
               </Link>
-              <Link className="btn secondary" href="/signup">
-                Create a workspace
+              <Link className="btn secondary" href="/login">
+                Try the demo
               </Link>
             </div>
           </div>

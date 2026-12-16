@@ -37,20 +37,19 @@ export default function AcceptInviteForm({
 
   return (
     <form onSubmit={submit}>
-      {error && (
-        <div className="error" role="alert">
-          {error}
-        </div>
-      )}
       <div className="field">
         <label htmlFor="invite-email">Email</label>
         <input id="invite-email" type="email" value={email} readOnly disabled />
+        <div className="meta" style={{ fontSize: 12, marginTop: 4 }}>
+          This invite was sent to this address, so it cannot be changed.
+        </div>
       </div>
       <div className="field">
         <label htmlFor="invite-name">Your name</label>
         <input
           id="invite-name"
           type="text"
+          autoComplete="name"
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="e.g. Maya Patel"
@@ -63,6 +62,7 @@ export default function AcceptInviteForm({
         <input
           id="invite-password"
           type="password"
+          autoComplete="new-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
@@ -72,6 +72,11 @@ export default function AcceptInviteForm({
           At least 8 characters.
         </div>
       </div>
+      {error && (
+        <div className="error" role="alert">
+          {error}
+        </div>
+      )}
       <button type="submit" disabled={busy} style={{ width: "100%" }}>
         Accept invite and join
       </button>

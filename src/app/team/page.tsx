@@ -73,7 +73,9 @@ export default async function TeamPage() {
 
           <h2>Sent invites</h2>
           {invites.length === 0 ? (
-            <div className="empty">No invites sent yet.</div>
+            <div className="empty">
+              No invites sent yet. Create one above and share the link directly.
+            </div>
           ) : (
             <div className="table-wrap">
               <table>

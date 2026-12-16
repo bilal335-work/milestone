@@ -34,6 +34,8 @@ export default function CommentForm({
     router.refresh();
   }
 
+  const isEmpty = body.trim().length === 0;
+
   return (
     <form onSubmit={submit}>
       {error && <div className="error" role="alert">{error}</div>}
@@ -48,9 +50,23 @@ export default function CommentForm({
           required
         />
       </div>
-      <button type="submit" disabled={busy || body.trim().length === 0}>
-        Post comment
-      </button>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 12,
+          flexWrap: "wrap",
+        }}
+      >
+        <button type="submit" disabled={busy || isEmpty}>
+          Post comment
+        </button>
+        {isEmpty && !busy && (
+          <span className="meta" style={{ fontSize: 12.5, marginTop: 0 }}>
+            Write a comment to post it.
+          </span>
+        )}
+      </div>
     </form>
   );
 }

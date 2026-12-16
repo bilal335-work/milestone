@@ -18,7 +18,7 @@ export default function NewClientForm() {
     const res = await fetch("/api/clients", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, contactName, contactEmail }),
+      body: JSON.stringify({ name: name.trim(), contactName: contactName.trim(), contactEmail: contactEmail.trim() }),
     });
     const data = await res.json().catch(() => ({}));
     setBusy(false);
@@ -35,11 +35,6 @@ export default function NewClientForm() {
   return (
     <form onSubmit={submit} className="panel">
       <div className="row-title">New client</div>
-      {error && (
-        <div className="error" role="alert" style={{ marginTop: 12 }}>
-          {error}
-        </div>
-      )}
       <div className="field" style={{ marginTop: 12 }}>
         <label htmlFor="client-name">Client name</label>
         <input
@@ -67,12 +62,21 @@ export default function NewClientForm() {
         <input
           id="contact-email"
           type="email"
+          autoComplete="email"
           value={contactEmail}
           onChange={(e) => setContactEmail(e.target.value)}
+          onBlur={(e) => {
+            if (e.currentTarget.value.trim()) e.currentTarget.reportValidity();
+          }}
           placeholder="e.g. maya@oakridgebooks.co.uk"
           required
         />
       </div>
+      {error && (
+        <div className="error" role="alert">
+          {error}
+        </div>
+      )}
       <button type="submit" disabled={busy}>
         Add client
       </button>

@@ -41,11 +41,6 @@ export default function NewProjectForm({
   return (
     <form onSubmit={submit} className="panel">
       <div className="row-title">New project</div>
-      {error && (
-        <div className="error" role="alert" style={{ marginTop: 12 }}>
-          {error}
-        </div>
-      )}
       <div className="field" style={{ marginTop: 12 }}>
         <label htmlFor="name">Project name</label>
         <input
@@ -79,6 +74,11 @@ export default function NewProjectForm({
         <label htmlFor="dueDate">Due date</label>
         <input id="dueDate" name="dueDate" type="date" required />
       </div>
+      {error && (
+        <div className="error" role="alert">
+          {error}
+        </div>
+      )}
       <ProgressButton
         type="submit"
         busy={busy}

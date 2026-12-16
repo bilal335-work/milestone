@@ -60,7 +60,10 @@ export default async function ProjectPage({
 
       <h2>Milestones</h2>
       {milestones.length === 0 ? (
-        <div className="empty">No milestones on this project yet.</div>
+        <div className="empty">
+          No milestones on this project yet. Milestones and due dates will be
+          listed here once added.
+        </div>
       ) : (
         <div className="table-wrap">
           <table>

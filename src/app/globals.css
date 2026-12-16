@@ -508,6 +508,10 @@ h2 {
   border-bottom: 0;
 }
 
+.sheet-row .meta {
+  max-width: 68ch;
+}
+
 .sheet-head-row {
   display: flex;
   justify-content: space-between;
@@ -753,7 +757,8 @@ button,
   font-weight: 500;
   cursor: pointer;
   line-height: 1.3;
-  transition: background-color 0.12s ease, border-color 0.12s ease;
+  transition: background-color 0.12s ease, border-color 0.12s ease,
+    transform 0.15s ease;
 }
 
 button:hover,
@@ -792,6 +797,11 @@ button:focus-visible,
 .btn:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
+}
+
+button:active:not(:disabled),
+.btn:active {
+  transform: scale(0.98);
 }
 
 button:disabled {
@@ -1089,6 +1099,7 @@ tr:last-child td {
 .comment p {
   margin: 5px 0 0;
   font-size: 14px;
+  max-width: 68ch;
 }
 
 /* Invoices & document panels */
@@ -1233,6 +1244,16 @@ tr:last-child td {
   letter-spacing: -0.022em;
   line-height: 1.04;
   margin: 0 0 18px;
+}
+
+/* Magnetic landing headline */
+.magnetic-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.magnetic-char {
+  display: inline-block;
 }
 
 .hero-split .sub {
@@ -1801,5 +1822,11 @@ tr:last-child td {
 
   .skel-bar::after {
     animation: none;
+  }
+
+  .magnetic-char,
+  button:active:not(:disabled),
+  .btn:active {
+    transform: none !important;
   }
 }

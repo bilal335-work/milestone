@@ -31,7 +31,7 @@ export default function InviteForm({
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        email,
+        email: email.trim(),
         role,
         clientId: role === "client" ? clientId : undefined,
       }),
@@ -71,12 +71,6 @@ export default function InviteForm({
         it directly.
       </div>
 
-      {error && (
-        <div className="error" role="alert" style={{ marginTop: 12 }}>
-          {error}
-        </div>
-      )}
-
       {inviteUrl && (
         <div className="invite-box" style={{ marginTop: 12 }}>
           <div style={{ fontWeight: 600, fontSize: 13.5, marginBottom: 6 }}>
@@ -113,8 +107,12 @@ export default function InviteForm({
           <input
             id="invite-email"
             type="email"
+            autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            onBlur={(e) => {
+              if (e.currentTarget.value.trim()) e.currentTarget.reportValidity();
+            }}
             placeholder="e.g. maya@oakridgebooks.co.uk"
             required
           />
@@ -155,6 +153,19 @@ export default function InviteForm({
               </select>
             )}
           </div>
+        )}
+
+        {error && (
+          <div className="error" role="alert">
+            {error}
+          </div>
+        )}
+
+        {needsClient && (
+          <p className="meta" style={{ marginTop: 0, marginBottom: 10 }}>
+            <Link href="/clients">Add a client first</Link>, then you can invite
+            a client user.
+          </p>
         )}
 
         <ProgressButton

@@ -72,7 +72,11 @@ export default async function InvoicesPage() {
       )}
 
       {invoices.length === 0 ? (
-        <div className="empty">No invoices yet.</div>
+        <div className="empty">
+          {isTeam(user)
+            ? "No invoices yet. Invoices appear here once raised for a project, and final files unlock when paid."
+            : "No invoices yet. Your invoices will appear here, and paying unlocks final files."}
+        </div>
       ) : (
         <div className="invoice-list">
           {invoices.map((invoice) => {

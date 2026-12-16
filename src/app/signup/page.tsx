@@ -21,7 +21,7 @@ export default function SignupPage() {
     const res = await fetch("/api/auth/signup", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, organisationName, email, password }),
+      body: JSON.stringify({ name: name.trim(), organisationName: organisationName.trim(), email: email.trim(), password }),
     });
     const data = await res.json().catch(() => ({}));
     setBusy(false);
@@ -52,18 +52,13 @@ export default function SignupPage() {
           team members next.
         </p>
 
-        {error && (
-          <div className="error" role="alert">
-            {error}
-          </div>
-        )}
-
         <form onSubmit={submit}>
           <div className="field">
             <label htmlFor="name">Your name</label>
             <input
               id="name"
               type="text"
+              autoComplete="name"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Claire Bennett"
@@ -76,6 +71,7 @@ export default function SignupPage() {
             <input
               id="organisationName"
               type="text"
+              autoComplete="organization"
               value={organisationName}
               onChange={(e) => setOrganisationName(e.target.value)}
               placeholder="e.g. Cedar Design"
@@ -88,8 +84,12 @@ export default function SignupPage() {
             <input
               id="email"
               type="email"
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              onBlur={(e) => {
+                if (e.currentTarget.value.trim()) e.currentTarget.reportValidity();
+              }}
               required
             />
           </div>
@@ -98,6 +98,7 @@ export default function SignupPage() {
             <input
               id="password"
               type="password"
+              autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               minLength={8}
@@ -107,6 +108,11 @@ export default function SignupPage() {
               At least 8 characters.
             </div>
           </div>
+          {error && (
+            <div className="error" role="alert">
+              {error}
+            </div>
+          )}
           <button type="submit" disabled={busy} style={{ width: "100%" }}>
             Create workspace
           </button>
