@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import ProgressButton from "./ProgressButton";
 
 export default function NewProjectForm({
   clients,
@@ -78,9 +79,12 @@ export default function NewProjectForm({
         <label htmlFor="dueDate">Due date</label>
         <input id="dueDate" name="dueDate" type="date" required />
       </div>
-      <button type="submit" disabled={busy}>
-        Create project
-      </button>
+      <ProgressButton
+        type="submit"
+        busy={busy}
+        label="Create project"
+        busyLabel="Creating project"
+      />
     </form>
   );
 }

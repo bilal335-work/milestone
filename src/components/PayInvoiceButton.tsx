@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import ProgressButton from "./ProgressButton";
 
 export default function PayInvoiceButton({ invoiceId }: { invoiceId: string }) {
   const router = useRouter();
@@ -24,9 +25,13 @@ export default function PayInvoiceButton({ invoiceId }: { invoiceId: string }) {
   return (
     <div>
       {error && <div className="error" role="alert">{error}</div>}
-      <button type="button" disabled={busy} onClick={pay}>
-        Pay now (demo, no real charge)
-      </button>
+      <ProgressButton
+        type="button"
+        busy={busy}
+        onClick={pay}
+        label="Pay now (demo, no real charge)"
+        busyLabel="Paying"
+      />
     </div>
   );
 }

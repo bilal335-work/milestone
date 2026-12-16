@@ -68,6 +68,18 @@ a:hover {
   text-underline-offset: 3px;
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .mono {
   font-family: var(--font-mono), ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
@@ -149,12 +161,29 @@ a:hover {
 }
 
 .nav-groups {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
+.nav-indicator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  background: var(--surface);
+  border-radius: var(--radius);
+  border-left: 2px solid var(--signal);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transform-origin: top left;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 0;
+}
+
 .nav-group {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -177,6 +206,8 @@ a:hover {
 }
 
 .nav-link {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -196,12 +227,24 @@ a:hover {
   text-decoration: none;
 }
 
+.nav-link:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
 .nav-link.active {
   background: var(--surface);
   color: var(--ink);
   font-weight: 600;
   border-left-color: var(--signal);
   box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.nav-groups[data-indicator-ready="true"] .nav-link.active,
+.nav-groups[data-indicator-ready="true"] .nav-link.active:hover {
+  background: transparent;
+  border-left-color: transparent;
+  box-shadow: none;
 }
 
 .nav-count {
@@ -290,10 +333,26 @@ a:hover {
   flex-shrink: 0;
 }
 
+@keyframes main-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .main {
   padding: 28px 36px 64px;
   max-width: 1040px;
   width: 100%;
+  animation: main-reveal 280ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.main.main-skeleton {
+  animation: none;
 }
 
 /* Headings and ledger rhythm */
@@ -729,9 +788,112 @@ button.secondary:hover,
   border-color: var(--line-strong);
 }
 
+button:focus-visible,
+.btn:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
 button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* Hold-to-confirm action */
+.btn-hold {
+  position: relative;
+  overflow: hidden;
+  padding: 5px 10px;
+  font-size: 12.5px;
+  touch-action: none;
+  user-select: none;
+}
+
+.btn-hold[data-holding="true"] {
+  border-color: var(--red-line);
+}
+
+.btn-hold[data-armed="true"],
+.btn-hold[data-armed="true"]:hover {
+  background: var(--red-bg);
+  border-color: var(--red-line);
+  color: var(--red);
+}
+
+.btn-hold-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: rgba(153, 38, 34, 0.18);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.btn-hold-label {
+  position: relative;
+  z-index: 1;
+}
+
+/* Button-to-progress async submit */
+.btn-progress {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-progress[data-busy="true"]:disabled {
+  opacity: 1;
+  cursor: progress;
+}
+
+.btn-progress[data-busy="true"]:disabled:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.btn-progress.secondary[data-busy="true"]:disabled:hover {
+  background: var(--surface);
+  border-color: var(--line-strong);
+}
+
+.btn-progress-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0;
+  background: rgba(217, 119, 6, 0.42);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.btn-progress.secondary .btn-progress-fill {
+  background: rgba(217, 119, 6, 0.2);
+}
+
+.btn-progress-labels {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+}
+
+.btn-progress-label {
+  grid-area: 1 / 1;
+  transition: opacity 0.16s ease;
+}
+
+.btn-progress-label-busy {
+  opacity: 0;
+}
+
+.btn-progress[data-busy="true"] .btn-progress-label {
+  opacity: 0;
+}
+
+.btn-progress[data-busy="true"] .btn-progress-label-busy {
+  opacity: 1;
 }
 
 .actions {
@@ -1410,6 +1572,11 @@ tr:last-child td {
     gap: 4px;
   }
 
+  .nav-indicator {
+    border-left: 0;
+    border-bottom: 2px solid var(--signal);
+  }
+
   .nav-link {
     border-left: 0;
     border-bottom: 2px solid transparent;
@@ -1420,6 +1587,21 @@ tr:last-child td {
   .nav-link.active {
     border-left-color: transparent;
     border-bottom-color: var(--signal);
+  }
+
+  .nav-groups[data-indicator-ready="true"] .nav-link.active,
+  .nav-groups[data-indicator-ready="true"] .nav-link.active:hover {
+    border-left-color: transparent;
+    border-bottom-color: transparent;
+  }
+
+  .skel-nav-item {
+    width: 82px;
+    height: 30px;
+  }
+
+  .skel-signout {
+    width: 78px;
   }
 
   .sidebar .spacer {
@@ -1544,5 +1726,80 @@ tr:last-child td {
   td {
     padding: 9px 10px;
     font-size: 12.5px;
+  }
+}
+
+/* Dashboard loading skeleton */
+@keyframes skel-shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.skel-bar {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-alt);
+  border-radius: 2px;
+}
+
+.skel-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(217, 119, 6, 0.11) 45%,
+    rgba(254, 247, 236, 0.7) 55%,
+    transparent 100%
+  );
+  animation: skel-shimmer 1.6s ease-in-out infinite;
+}
+
+.skel-mark {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.skel-nav-item {
+  height: 32px;
+  width: 100%;
+  border-radius: var(--radius);
+}
+
+.skel-signout {
+  height: 32px;
+  width: 100%;
+  border-radius: var(--radius);
+}
+
+.skel-sheet-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-link,
+  .btn-progress-label,
+  button,
+  .btn {
+    transition: none;
+  }
+
+  .main {
+    animation: none;
+  }
+
+  .skel-bar::after {
+    animation: none;
   }
 }

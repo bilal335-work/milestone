@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import ProgressButton from "./ProgressButton";
 
 export default function InviteForm({
   clients,
@@ -156,9 +157,13 @@ export default function InviteForm({
           </div>
         )}
 
-        <button type="submit" disabled={busy || needsClient}>
-          Create invite link
-        </button>
+        <ProgressButton
+          type="submit"
+          busy={busy}
+          disabled={needsClient}
+          label="Create invite link"
+          busyLabel="Creating link"
+        />
       </form>
     </div>
   );

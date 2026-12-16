@@ -2,6 +2,14 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import ProgressButton from "./ProgressButton";
+
+const BUSY_LABELS: Record<string, string> = {
+  "Send for review": "Sending for review",
+  Approve: "Approving",
+  "Request changes": "Requesting changes",
+  "Send updated version": "Sending updated version",
+};
 
 export default function DeliverableActions({
   deliverableId,
@@ -12,12 +20,13 @@ export default function DeliverableActions({
 }) {
   const router = useRouter();
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busyTo, setBusyTo] = useState<string | null>(null);
+  const busy = busyTo !== null;
 
   if (transitions.length === 0) return null;
 
   async function act(to: string) {
-    setBusy(true);
+    setBusyTo(to);
     setError("");
     const res = await fetch(`/api/deliverables/${deliverableId}/transition`, {
       method: "POST",
@@ -25,7 +34,7 @@ export default function DeliverableActions({
       body: JSON.stringify({ to }),
     });
     const data = await res.json().catch(() => ({}));
-    setBusy(false);
+    setBusyTo(null);
     if (!res.ok) {
       setError(data.error ?? "Something went wrong. Try again.");
       return;
@@ -38,15 +47,16 @@ export default function DeliverableActions({
       {error && <div className="error" role="alert">{error}</div>}
       <div className="actions">
         {transitions.map((t) => (
-          <button
+          <ProgressButton
             key={t.to}
             type="button"
-            className={t.to === "changes_requested" ? "secondary" : ""}
+            className={t.to === "changes_requested" ? "secondary" : undefined}
+            busy={busyTo === t.to}
             disabled={busy}
+            label={t.label}
+            busyLabel={BUSY_LABELS[t.label] ?? "Saving"}
             onClick={() => act(t.to)}
-          >
-            {t.label}
-          </button>
+          />
         ))}
       </div>
     </div>
