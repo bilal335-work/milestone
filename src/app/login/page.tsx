@@ -63,6 +63,7 @@ export default function LoginPage() {
       </div>
 
       <div className="login-sheet">
+        <div className="login-kicker">Workspace access</div>
         <h1 style={{ fontSize: 28 }}>Sign in</h1>
         <p className="sub" style={{ marginBottom: 16 }}>
           Sign in to your workspace, or pick a fictional demo account below to

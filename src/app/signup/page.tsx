@@ -45,6 +45,7 @@ export default function SignupPage() {
       </div>
 
       <div className="login-sheet">
+        <div className="login-kicker">New workspace</div>
         <h1 style={{ fontSize: 28 }}>Create a workspace</h1>
         <p className="sub" style={{ marginBottom: 16 }}>
           You'll start as the workspace owner. You can add clients and invite

@@ -13,7 +13,7 @@ export default function Home() {
             </span>
             <span>Milestone</span>
           </Link>
-          <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+          <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
             <Link href="/login" className="btn secondary">
               Sign in
             </Link>
@@ -27,6 +27,10 @@ export default function Home() {
       <main className="landing-main">
         <section className="hero-split">
           <div>
+            <div className="hero-kicker">
+              <span className="hero-kicker-dot" aria-hidden="true" />
+              <span>Client delivery portal for small studios</span>
+            </div>
             <h1>Client work, approvals and final files in one place.</h1>
             <p className="sub">
               Small agencies and freelancers lose track of client work in email
@@ -44,7 +48,12 @@ export default function Home() {
             </div>
           </div>
 
-          <aside className="specimen" aria-label="Example project view">
+          <aside className="specimen" aria-label="Example delivery and invoice document">
+            <div className="specimen-top-bar">
+              <span>DOC / HD-2027-01</span>
+              <span className="specimen-stamp">GATE: LOCKED</span>
+            </div>
+
             <div className="specimen-head">
               <div>
                 <div className="specimen-title">Harbour Dental website rebuild</div>
@@ -53,13 +62,25 @@ export default function Home() {
                   <span className="mono">due 2027-01-20</span>
                 </div>
               </div>
-              <span className="mono meta" style={{ whiteSpace: "nowrap" }}>1 / 3 done</span>
+              <div className="ms-track" aria-label="1 of 3 milestones complete">
+                <div className="ms-segments" aria-hidden="true">
+                  <span className="ms-seg done" />
+                  <span className="ms-seg" />
+                  <span className="ms-seg" />
+                </div>
+                <span className="ms-label">1/3</span>
+              </div>
+            </div>
+
+            <div className="specimen-ledger-head">
+              <span>Deliverable &amp; file</span>
+              <span>Status</span>
             </div>
 
             <div className="specimen-item">
               <div className="specimen-meta">
                 <div>
-                  <div className="row-title">Homepage design</div>
+                  <div className="row-title">01. Homepage design</div>
                   <div className="meta mono">homepage-design-v2.pdf · 1.8 MB</div>
                 </div>
                 <span className="badge in_review">
@@ -72,8 +93,8 @@ export default function Home() {
             <div className="specimen-item">
               <div className="specimen-meta">
                 <div>
-                  <div className="row-title">Final website files</div>
-                  <div className="meta mono">harbour-dental-site-final.zip · 9 MB</div>
+                  <div className="row-title">02. Final website files</div>
+                  <div className="meta mono">harbour-dental-site-final.zip · 9.0 MB</div>
                 </div>
                 <span className="badge approved">
                   <span className="badge-dot" aria-hidden="true" />
@@ -83,11 +104,35 @@ export default function Home() {
               <div className="specimen-gate">
                 <LockIcon size={14} />
                 <span>
-                  Locked until <span className="mono">INV-1002</span> (£1,800.00) is paid
+                  Locked until <span className="mono">INV-1002</span> is paid
                 </span>
               </div>
             </div>
+
+            <div className="specimen-footer">
+              <span>
+                LINKED INVOICE <span style={{ color: "var(--ink)", fontWeight: 500 }}>INV-1002</span>
+              </span>
+              <span style={{ color: "var(--ink)", fontWeight: 500 }}>
+                £1,800.00
+              </span>
+            </div>
           </aside>
+        </section>
+
+        <section className="ledger-strip" aria-label="Portal structure">
+          <div className="ledger-strip-cell">
+            <div className="ledger-strip-key">Scope</div>
+            <div className="ledger-strip-val">Server-enforced client isolation</div>
+          </div>
+          <div className="ledger-strip-cell">
+            <div className="ledger-strip-key">Record</div>
+            <div className="ledger-strip-val">Versioned files and approval trail</div>
+          </div>
+          <div className="ledger-strip-cell">
+            <div className="ledger-strip-key">Release</div>
+            <div className="ledger-strip-val">Final archives gated by invoice status</div>
+          </div>
         </section>
 
         <section className="landing-section">
@@ -140,7 +185,7 @@ export default function Home() {
               </p>
             </div>
           </div>
-          <p className="meta" style={{ marginTop: 22 }}>
+          <p className="meta" style={{ marginTop: 20 }}>
             Demo accounts use fictional data. Payments and plan upgrades are
             simulated and don't move real money.
           </p>

@@ -22,10 +22,17 @@ export default async function InvoicesPage() {
     visibleClients(user),
   ]);
 
+  const openInvoices = invoices.filter((i) => i.status === "open");
+  const paidInvoices = invoices.filter((i) => i.status === "paid");
+  const currency = invoices[0]?.currency ?? "GBP";
+  const openTotal = openInvoices.reduce((sum, i) => sum + i.amountCents, 0);
+  const paidTotal = paidInvoices.reduce((sum, i) => sum + i.amountCents, 0);
+
   return (
     <Shell user={user}>
       <div className="page-head">
         <div>
+          <div className="page-kicker">Billing ledger</div>
           <h1>Invoices</h1>
           <p className="sub">
             {isTeam(user)
@@ -35,67 +42,119 @@ export default async function InvoicesPage() {
         </div>
       </div>
 
+      {invoices.length > 0 && (
+        <div className="stat-strip three" style={{ marginBottom: 22 }}>
+          <div className="stat-cell stat-featured">
+            <div className="stat-label">Outstanding balance</div>
+            <div className="stat-value">
+              {formatMoney(openTotal, currency)}
+            </div>
+            <div className="stat-sub mono">
+              {openInvoices.length} open invoice
+              {openInvoices.length === 1 ? "" : "s"}
+            </div>
+          </div>
+          <div className="stat-cell">
+            <div className="stat-label">Paid to date</div>
+            <div className="stat-value">
+              {formatMoney(paidTotal, currency)}
+            </div>
+            <div className="stat-sub mono">
+              {paidInvoices.length} settled
+            </div>
+          </div>
+          <div className="stat-cell">
+            <div className="stat-label">Total records</div>
+            <div className="stat-value">{invoices.length}</div>
+            <div className="stat-sub mono">invoice documents</div>
+          </div>
+        </div>
+      )}
+
       {invoices.length === 0 ? (
         <div className="empty">No invoices yet.</div>
       ) : (
-        <div className="sheet">
+        <div className="invoice-list">
           {invoices.map((invoice) => {
             const project = projects.find((p) => p.id === invoice.projectId);
             const client = clients.find((c) => c.id === invoice.clientId);
             return (
-              <div className="sheet-row" key={invoice.id}>
-                <div className="invoice-row">
-                  <div>
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 10,
-                        flexWrap: "wrap",
-                      }}
-                    >
-                      <span className="invoice-num">{invoice.number}</span>
-                      <span className={`badge ${invoice.status}`}>
-                        <span className="badge-dot" aria-hidden="true" />
-                        {invoice.status === "paid" ? "Paid" : "Open"}
-                      </span>
+              <article className="invoice-doc" key={invoice.id}>
+                <div className="invoice-doc-head">
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 10,
+                      flexWrap: "wrap",
+                    }}
+                  >
+                    <span className="invoice-num">{invoice.number}</span>
+                    {client && (
+                      <>
+                        <span className="sep">/</span>
+                        <span className="meta" style={{ marginTop: 0 }}>
+                          {client.name}
+                        </span>
+                      </>
+                    )}
+                  </div>
+                  <span className={`badge ${invoice.status}`}>
+                    <span className="badge-dot" aria-hidden="true" />
+                    {invoice.status === "paid"
+                      ? "Paid"
+                      : invoice.status === "void"
+                        ? "Void"
+                        : "Open"}
+                  </span>
+                </div>
+
+                <div className="invoice-doc-body">
+                  <div className="invoice-row">
+                    <div>
+                      <div className="row-title">{invoice.description}</div>
+                      <div className="meta-row">
+                        <span className="mono">due {invoice.dueDate}</span>
+                        {project && (
+                          <>
+                            <span className="sep">/</span>
+                            <Link href={`/projects/${project.id}`}>
+                              {project.name}
+                            </Link>
+                          </>
+                        )}
+                      </div>
                     </div>
-                    <div className="row-title" style={{ marginTop: 6 }}>
-                      {invoice.description}
-                    </div>
-                    <div className="meta-row">
-                      <span>{client?.name}</span>
-                      <span className="sep">/</span>
-                      <span className="mono">due {invoice.dueDate}</span>
-                      {project && (
-                        <>
-                          <span className="sep">/</span>
-                          <Link href={`/projects/${project.id}`}>
-                            {project.name}
-                          </Link>
-                        </>
+
+                    <div>
+                      <div className="invoice-amount">
+                        {formatMoney(invoice.amountCents, invoice.currency)}
+                      </div>
+                      {invoice.paidAt && (
+                        <div
+                          className="meta mono num-right"
+                          style={{ fontSize: 11.5 }}
+                        >
+                          Paid {new Date(invoice.paidAt).toLocaleString("en-GB")}
+                        </div>
                       )}
                     </div>
                   </div>
-
-                  <div style={{ textAlign: "right" }}>
-                    <div className="invoice-amount">
-                      {formatMoney(invoice.amountCents, invoice.currency)}
-                    </div>
-                    {invoice.paidAt && (
-                      <div className="meta mono" style={{ fontSize: 12 }}>
-                        Paid {new Date(invoice.paidAt).toLocaleString("en-GB")}
-                      </div>
-                    )}
-                  </div>
                 </div>
 
-                {invoice.status === "open" && (
-                  <div className="actions">
+                <div className="invoice-doc-foot">
+                  <span className="meta mono" style={{ marginTop: 0, fontSize: 12 }}>
+                    {invoice.status === "open"
+                      ? "Final files unlock automatically once paid"
+                      : invoice.status === "paid"
+                        ? "Payment recorded, linked final files unlocked"
+                        : "Invoice voided"}
+                  </span>
+                  {invoice.status === "open" && (
                     <PayInvoiceButton invoiceId={invoice.id} />
-                  </div>
-                )}
-              </div>
+                  )}
+                </div>
+              </article>
             );
           })}
         </div>

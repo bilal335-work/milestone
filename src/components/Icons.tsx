@@ -3,20 +3,12 @@ export function BrandMark({ size = 20 }: { size?: number }) {
     <svg
       width={size}
       height={size}
-      viewBox="0 0 20 20"
+      viewBox="0 0 24 24"
       fill="none"
       aria-hidden="true"
     >
-      <rect
-        x="1.5"
-        y="1.5"
-        width="17"
-        height="17"
-        rx="3.5"
-        stroke="currentColor"
-        strokeWidth="1.5"
-      />
-      <path d="M6 14V6l4.5 4.2L15 6v8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M2 22V16.5h5.5v-5H13v-5h5.5V22H2Z" fill="currentColor" />
+      <circle cx="20.3" cy="3.4" r="2.3" fill="#d97706" />
     </svg>
   );
 }

@@ -4,6 +4,7 @@ import Shell from "@/components/Shell";
 import StatusBadge from "@/components/StatusBadge";
 import DeliverableActions from "@/components/DeliverableActions";
 import CommentForm from "@/components/CommentForm";
+import MilestoneTrack from "@/components/MilestoneTrack";
 import { CheckIcon, LockIcon, UnlockIcon } from "@/components/Icons";
 import { currentUser } from "@/lib/auth";
 import { allowedTransitions, canDownload, formatMoney, isTeam } from "@/lib/domain";
@@ -33,10 +34,6 @@ export default async function ProjectPage({
 
   const { project, client, milestones, deliverables, comments, invoices } =
     detail;
-  const doneCount = milestones.filter((m) => m.done).length;
-  const pct = milestones.length
-    ? Math.round((doneCount / milestones.length) * 100)
-    : 0;
 
   return (
     <Shell user={user}>
@@ -48,6 +45,7 @@ export default async function ProjectPage({
 
       <div className="page-head">
         <div>
+          <div className="page-kicker">Project record</div>
           <h1>{project.name}</h1>
           <div className="meta-row">
             <span>{client?.name}</span>
@@ -55,16 +53,7 @@ export default async function ProjectPage({
             <span className="mono">due {project.dueDate}</span>
           </div>
         </div>
-        {milestones.length > 0 && (
-          <div className="progress-wrap" style={{ marginTop: 0 }}>
-            <div className="progress-track" aria-hidden="true">
-              <div className="progress-fill" style={{ width: `${pct}%` }} />
-            </div>
-            <span className="progress-label">
-              {doneCount}/{milestones.length} milestones
-            </span>
-          </div>
-        )}
+        <MilestoneTrack items={milestones} unit="milestones" />
       </div>
 
       <p style={{ marginTop: 0, maxWidth: "68ch" }}>{project.summary}</p>
@@ -79,7 +68,7 @@ export default async function ProjectPage({
               <tr>
                 <th>Milestone</th>
                 <th>Due</th>
-                <th>Status</th>
+                <th className="num-right">Status</th>
               </tr>
             </thead>
             <tbody>
@@ -87,7 +76,7 @@ export default async function ProjectPage({
                 <tr key={m.id}>
                   <td style={{ fontWeight: 500 }}>{m.title}</td>
                   <td className="mono">{m.dueDate}</td>
-                  <td>
+                  <td className="num-right">
                     {m.done ? (
                       <span className="badge approved">
                         <CheckIcon size={12} />
@@ -142,7 +131,7 @@ export default async function ProjectPage({
                         <tr>
                           <th>File</th>
                           <th>Version</th>
-                          <th>Size</th>
+                          <th className="num-right">Size</th>
                           <th>Access</th>
                         </tr>
                       </thead>
@@ -156,7 +145,7 @@ export default async function ProjectPage({
                           >
                             <td className="mono">{f.fileName}</td>
                             <td className="mono">v{f.version}</td>
-                            <td className="mono">
+                            <td className="mono num-right">
                               {Math.round(f.sizeKb / 102.4) / 10} MB
                             </td>
                             <td>

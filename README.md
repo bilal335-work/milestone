@@ -1,3 +1,5 @@
+<img src="docs/logo.svg" alt="Milestone logo" width="56" />
+
 # Milestone
 
 A client delivery portal for freelancers and small agencies.

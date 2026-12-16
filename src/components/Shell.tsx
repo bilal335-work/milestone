@@ -4,7 +4,7 @@ import { DEMO_ORG_ID } from "@/lib/demo-data";
 import { getShellSummary } from "@/lib/store";
 import { BrandMark } from "./Icons";
 import LogoutButton from "./LogoutButton";
-import SidebarNav, { NavItem } from "./SidebarNav";
+import SidebarNav, { NavGroup } from "./SidebarNav";
 
 export default async function Shell({
   user,
@@ -16,20 +16,35 @@ export default async function Shell({
   const { organisation, approvalCount, openInvoiceCount } =
     await getShellSummary(user);
 
-  const navItems: NavItem[] = [
-    { href: "/dashboard", label: "Dashboard" },
-    { href: "/projects", label: "Projects" },
-    { href: "/approvals", label: "Approvals", count: approvalCount },
-    { href: "/invoices", label: "Invoices", count: openInvoiceCount },
-    { href: "/activity", label: "Activity" },
+  const team = isTeam(user);
+
+  const navGroups: NavGroup[] = [
+    {
+      label: "Work",
+      items: [
+        { href: "/dashboard", label: "Dashboard" },
+        { href: "/projects", label: "Projects" },
+        { href: "/approvals", label: "Approvals", count: approvalCount },
+        { href: "/activity", label: "Activity" },
+      ],
+    },
+    {
+      label: "Money",
+      items: [
+        { href: "/invoices", label: "Invoices", count: openInvoiceCount },
+        ...(team ? [{ href: "/billing", label: "Billing and plan" }] : []),
+      ],
+    },
   ];
 
-  if (isTeam(user)) {
-    navItems.push(
-      { href: "/clients", label: "Clients" },
-      { href: "/team", label: "Team" },
-      { href: "/billing", label: "Billing and plan" },
-    );
+  if (team) {
+    navGroups.push({
+      label: "Studio",
+      items: [
+        { href: "/clients", label: "Clients" },
+        { href: "/team", label: "Team" },
+      ],
+    });
   }
 
   const isDemoWorkspace = organisation.id === DEMO_ORG_ID;
@@ -40,7 +55,7 @@ export default async function Shell({
         <div className="sidebar-top">
           <Link href="/dashboard" className="brand-row">
             <span className="brand-mark">
-              <BrandMark size={19} />
+              <BrandMark size={20} />
             </span>
             <span className="brand-text">
               <span className="brand">Milestone</span>
@@ -49,7 +64,7 @@ export default async function Shell({
           </Link>
         </div>
 
-        <SidebarNav items={navItems} />
+        <SidebarNav groups={navGroups} />
 
         <div className="spacer" />
         <div className="sidebar-footer">

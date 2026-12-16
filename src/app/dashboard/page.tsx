@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import Shell from "@/components/Shell";
 import StatusBadge from "@/components/StatusBadge";
+import MilestoneTrack from "@/components/MilestoneTrack";
 import { currentUser } from "@/lib/auth";
 import { formatMoney, isTeam } from "@/lib/domain";
 import {
@@ -40,6 +41,7 @@ export default async function DashboardPage() {
     <Shell user={user}>
       <div className="page-head">
         <div>
+          <div className="page-kicker">Overview ledger</div>
           <h1>
             {isTeam(user) ? "Dashboard" : `Welcome, ${user.name.split(" ")[0]}`}
           </h1>
@@ -51,18 +53,25 @@ export default async function DashboardPage() {
         </div>
       </div>
 
-      <div className="stat-strip">
+      <div className="stat-strip kpi-uneven">
+        <div className="stat-cell stat-featured">
+          <div className="stat-label">Awaiting approval</div>
+          <div className="stat-value-hero">{awaiting.length}</div>
+          <div className="stat-sub mono">
+            {awaiting.length === 1
+              ? "1 deliverable in review"
+              : `${awaiting.length} deliverables in review`}
+          </div>
+        </div>
         <div className="stat-cell">
           <div className="stat-label">Active projects</div>
           <div className="stat-value">{projects.length}</div>
-        </div>
-        <div className="stat-cell">
-          <div className="stat-label">Awaiting approval</div>
-          <div className="stat-value">{awaiting.length}</div>
+          <div className="stat-sub mono">in workspace</div>
         </div>
         <div className="stat-cell">
           <div className="stat-label">Changes requested</div>
           <div className="stat-value">{changes.length}</div>
+          <div className="stat-sub mono">open revisions</div>
         </div>
         <div className="stat-cell">
           <div className="stat-label">Unpaid invoices</div>
@@ -80,6 +89,10 @@ export default async function DashboardPage() {
         <div className="empty">Nothing is waiting on approval right now.</div>
       ) : (
         <div className="sheet">
+          <div className="sheet-head-row">
+            <span>Deliverable &amp; client</span>
+            <span>Status</span>
+          </div>
           {awaiting.map((d) => {
             const project = projects.find((p) => p.id === d.projectId);
             return (
@@ -119,10 +132,12 @@ export default async function DashboardPage() {
         </div>
       ) : (
         <div className="sheet">
+          <div className="sheet-head-row">
+            <span>Project &amp; due date</span>
+            <span>Milestones</span>
+          </div>
           {projects.map((p) => {
             const ms = milestones.filter((m) => m.projectId === p.id);
-            const doneCount = ms.filter((m) => m.done).length;
-            const pct = ms.length ? Math.round((doneCount / ms.length) * 100) : 0;
             return (
               <div className="sheet-row" key={p.id}>
                 <div className="row-head">
@@ -136,19 +151,7 @@ export default async function DashboardPage() {
                       <span className="mono">due {p.dueDate}</span>
                     </div>
                   </div>
-                  {ms.length > 0 && (
-                    <div className="progress-wrap" style={{ marginTop: 0 }}>
-                      <div className="progress-track" aria-hidden="true">
-                        <div
-                          className="progress-fill"
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
-                      <span className="progress-label">
-                        {doneCount}/{ms.length} milestones
-                      </span>
-                    </div>
-                  )}
+                  <MilestoneTrack items={ms} unit="milestones" />
                 </div>
                 <p className="meta" style={{ marginTop: 6, marginBottom: 0 }}>
                   {p.summary}

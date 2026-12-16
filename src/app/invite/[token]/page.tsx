@@ -29,6 +29,7 @@ export default async function InvitePage({
       </div>
 
       <div className="login-sheet">
+        <div className="login-kicker">Workspace invite</div>
         {!result.ok ? (
           <>
             <h1 style={{ fontSize: 28 }}>Invite unavailable</h1>

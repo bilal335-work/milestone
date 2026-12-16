@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import Shell from "@/components/Shell";
 import NewProjectForm from "@/components/NewProjectForm";
+import MilestoneTrack from "@/components/MilestoneTrack";
 import { currentUser } from "@/lib/auth";
 import { isTeam, PLANS } from "@/lib/domain";
 import {
@@ -34,6 +35,7 @@ export default async function ProjectsPage() {
     <Shell user={user}>
       <div className="page-head">
         <div>
+          <div className="page-kicker">Project index</div>
           <h1>Projects</h1>
           <p className="sub">
             {isTeam(user)
@@ -49,13 +51,15 @@ export default async function ProjectsPage() {
         </div>
       ) : (
         <div className="sheet">
+          <div className="sheet-head-row">
+            <span>Project &amp; open work</span>
+            <span>Milestones</span>
+          </div>
           {projects.map((p) => {
             const open = deliverables.filter(
               (d) => d.projectId === p.id && d.status !== "approved",
             ).length;
             const ms = milestones.filter((m) => m.projectId === p.id);
-            const doneCount = ms.filter((m) => m.done).length;
-            const pct = ms.length ? Math.round((doneCount / ms.length) * 100) : 0;
             return (
               <div className="sheet-row" key={p.id}>
                 <div className="row-head">
@@ -68,24 +72,12 @@ export default async function ProjectsPage() {
                       <span className="sep">/</span>
                       <span className="mono">due {p.dueDate}</span>
                       <span className="sep">/</span>
-                      <span>
-                        {open} deliverable{open === 1 ? "" : "s"} still open
+                      <span className="mono">
+                        {open} open deliverable{open === 1 ? "" : "s"}
                       </span>
                     </div>
                   </div>
-                  {ms.length > 0 && (
-                    <div className="progress-wrap" style={{ marginTop: 0 }}>
-                      <div className="progress-track" aria-hidden="true">
-                        <div
-                          className="progress-fill"
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
-                      <span className="progress-label">
-                        {doneCount}/{ms.length} milestones
-                      </span>
-                    </div>
-                  )}
+                  <MilestoneTrack items={ms} unit="milestones" />
                 </div>
                 <p className="meta" style={{ marginTop: 6, marginBottom: 0 }}>
                   {p.summary}
