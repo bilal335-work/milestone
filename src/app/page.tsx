@@ -1,12 +1,11 @@
 import Link from "next/link";
 import { BrandMark, LockIcon } from "@/components/Icons";
-import MagneticHeadline from "@/components/MagneticHeadline";
 import { PLANS } from "@/lib/domain";
 
-const STATIONS = [
-  { name: "Design sign-off", date: "2026-12-18", state: "done" },
-  { name: "Build and content load", date: "2027-01-08", state: "current" },
-  { name: "Launch", date: "2027-01-20", state: "todo" },
+const MILESTONES = [
+  { name: "Design sign-off", date: "18 Dec 2026", state: "Done" },
+  { name: "Build and content load", date: "8 Jan 2027", state: "Current" },
+  { name: "Launch", date: "20 Jan 2027", state: "To do" },
 ] as const;
 
 export default function Home() {
@@ -17,15 +16,12 @@ export default function Home() {
       </a>
       <header className="landing-header">
         <nav className="landing-nav" aria-label="Primary">
-          <div className="landing-brand-cell">
-            <Link href="/" className="landing-brand">
-              <span className="landing-brand-mark">
-                <BrandMark size={20} />
-              </span>
-              <span>Milestone</span>
-            </Link>
-            <span className="landing-nav-tag">Client delivery portal</span>
-          </div>
+          <Link href="/" className="landing-brand">
+            <span className="landing-brand-mark">
+              <BrandMark size={20} />
+            </span>
+            <span>Milestone</span>
+          </Link>
           <div className="landing-nav-actions">
             <div className="landing-nav-links">
               <a className="landing-nav-link" href="#how-it-works">
@@ -47,23 +43,16 @@ export default function Home() {
 
       <main className="landing-main" id="main">
         <section className="hero-grid">
-          <div className="hero-rail" aria-hidden="true">
-            <span className="hero-rail-text">
-              Job bag / client delivery / approvals on record
-            </span>
-          </div>
-
           <div className="hero-copy">
-            <div className="hero-kicker">
-              <span className="hero-kicker-dot" aria-hidden="true" />
-              <span>For freelancers and small studios</span>
-            </div>
-            <MagneticHeadline text="The client signs off here. Files unlock when paid." />
-            <p className="sub">
+            <p className="hero-eyebrow">For freelancers and small studios</p>
+            <h1 className="hero-title">
+              The client signs off here. Files unlock when paid.
+            </h1>
+            <p className="sub hero-sub">
               Client work gets lost in email threads and chat messages.
-              Milestone keeps each job in one place: milestones, files for
-              review, comments, approvals and the invoice that releases the
-              final files.
+              Milestone keeps each project in one place: milestones, files
+              for review, comments, approvals and the invoice that releases
+              the final files.
             </p>
             <div className="actions">
               <Link className="btn" href="/signup">
@@ -74,222 +63,143 @@ export default function Home() {
               </Link>
             </div>
             <p className="hero-demo-note">
-              Demo workspace is fictional. Payments in the demo do not move
-              real money.
+              The demo workspace is fictional. Payments in the demo do not
+              move real money.
             </p>
           </div>
 
           <aside
-            className="specimen"
-            aria-label="Example approval sheet from the fictional demo workspace"
+            className="approval-artefact"
+            aria-label="Example approval page from the fictional demo workspace"
           >
-            <div className="specimen-titleblock">
-              <div className="specimen-tb-row">
-                <div className="specimen-tb-cell">
-                  <div className="specimen-tb-key">Project</div>
-                  <div className="specimen-tb-val">
-                    Harbour Dental website rebuild
-                  </div>
+            <div className="artefact-head">
+              <div>
+                <div className="row-title artefact-title">
+                  Harbour Dental website rebuild
                 </div>
-                <div className="specimen-tb-cell">
-                  <div className="specimen-tb-key">Client</div>
-                  <div className="specimen-tb-val">Priya Shah</div>
-                </div>
+                <div className="meta">Priya Shah · Fernwood Studio demo</div>
               </div>
-              <div className="specimen-tb-row three">
-                <div className="specimen-tb-cell">
-                  <div className="specimen-tb-key">Sheet</div>
-                  <div className="specimen-tb-val mono">HD-01</div>
-                </div>
-                <div className="specimen-tb-cell">
-                  <div className="specimen-tb-key">Revision</div>
-                  <div className="specimen-tb-val mono">v2</div>
-                </div>
-                <div className="specimen-tb-cell">
-                  <div className="specimen-tb-key">Status</div>
-                  <div className="specimen-tb-val">In review</div>
-                </div>
-              </div>
+              <span className="status in_review">
+                <span className="status-dot" aria-hidden="true" />
+                In review
+              </span>
             </div>
 
-            <div className="specimen-rail-wrap">
-              <div className="specimen-rail-label">
-                Milestones, 1 of 3 done
-              </div>
-              <div className="specimen-rail">
-                {STATIONS.map((station) => (
-                  <div
-                    key={station.name}
-                    className={`specimen-station ${station.state}`}
-                  >
-                    <div className="specimen-station-bar" aria-hidden="true">
-                      <span className="specimen-station-dot" />
-                      <span className="specimen-station-rule" />
+            <div className="artefact-milestones">
+              {MILESTONES.map((milestone) => (
+                <div
+                  key={milestone.name}
+                  className={`artefact-milestone ${milestone.state === "Current" ? "current" : ""}`}
+                >
+                  <span className="milestone-dot" aria-hidden="true" />
+                  <div>
+                    <div className="artefact-milestone-name">
+                      {milestone.name}
                     </div>
-                    <div className="specimen-station-name">{station.name}</div>
-                    <div className="specimen-station-date">{station.date}</div>
+                    <div className="meta">
+                      {milestone.state} · {milestone.date}
+                    </div>
                   </div>
-                ))}
-              </div>
+                </div>
+              ))}
             </div>
 
-            <div className="specimen-ledger-head" aria-hidden="true">
-              <span>No.</span>
-              <span>Deliverable and file</span>
-              <span>Status</span>
-            </div>
-
-            <div className="specimen-item">
-              <div className="specimen-meta">
-                <div className="specimen-num">01</div>
+            <div className="artefact-rows">
+              <div className="artefact-row">
                 <div>
                   <div className="row-title">Homepage design</div>
                   <div className="meta mono">
                     homepage-design-v2.pdf · 1.8 MB
                   </div>
                 </div>
-                <span className="badge in_review">
-                  <span className="badge-dot" aria-hidden="true" />
+                <span className="status in_review">
+                  <span className="status-dot" aria-hidden="true" />
                   In review
                 </span>
               </div>
-            </div>
-
-            <div className="specimen-item">
-              <div className="specimen-meta">
-                <div className="specimen-num">02</div>
+              <div className="artefact-row">
                 <div>
                   <div className="row-title">Final website files</div>
                   <div className="meta mono">
                     harbour-dental-site-final.zip · 9.0 MB
                   </div>
+                  <div className="gate-note">
+                    <LockIcon size={14} />
+                    <span>
+                      Locked until <span className="mono">INV-1002</span> is
+                      paid
+                    </span>
+                  </div>
                 </div>
-                <span className="badge approved">
-                  <span className="badge-dot" aria-hidden="true" />
+                <span className="status approved">
+                  <span className="status-dot" aria-hidden="true" />
                   Approved
-                </span>
-              </div>
-              <div className="specimen-gate">
-                <LockIcon size={14} />
-                <span>
-                  Locked until <span className="mono">INV-1002</span> is paid
                 </span>
               </div>
             </div>
 
-            <div className="specimen-footer">
-              <div className="specimen-footer-cell">
-                Studio
-                <br />
-                Fernwood Studio (demo)
-              </div>
-              <div className="specimen-footer-cell">
-                Linked invoice
-                <br />
-                INV-1002, due 2026-12-28
-              </div>
-              <div className="specimen-footer-cell">£1,800.00</div>
+            <div className="artefact-footer">
+              <span>
+                Linked invoice <span className="mono">INV-1002</span>, due{" "}
+                <span className="mono">28 Dec 2026</span>
+              </span>
+              <span className="artefact-amount">£1,800.00</span>
             </div>
           </aside>
         </section>
 
-        <section className="ledger-strip" aria-label="What the portal keeps straight">
-          <div className="ledger-strip-cell">
-            <div className="ledger-strip-key">Scope</div>
-            <div className="ledger-strip-val">
-              Clients only see their own work, checked on the server
-            </div>
-          </div>
-          <div className="ledger-strip-cell">
-            <div className="ledger-strip-key">Record</div>
-            <div className="ledger-strip-val">
-              Every version, comment and approval stays on the sheet
-            </div>
-          </div>
-          <div className="ledger-strip-cell">
-            <div className="ledger-strip-key">Release</div>
-            <div className="ledger-strip-val">
-              Final files stay locked until the invoice is paid
-            </div>
-          </div>
-        </section>
-
         <section className="landing-section" id="how-it-works">
-          <div className="section-kicker">From brief to paid</div>
-          <h2 className="section-heading">How a job runs</h2>
-          <div className="prod-line">
-            <div className="prod-station">
-              <div className="prod-rail-row" aria-hidden="true">
-                <span className="prod-tick" />
-                <span className="prod-rail" />
-                <span className="prod-station-num">01</span>
-              </div>
-              <div className="prod-station-title">Set up the job</div>
-              <p className="prod-station-copy">
+          <h2 className="section-heading">How a project runs</h2>
+          <div className="how-grid">
+            <div className="how-item">
+              <h3>Set up the project</h3>
+              <p>
                 Add the client, milestones and deliverables. Invite the
                 client and they see their project, nothing else.
               </p>
             </div>
-            <div className="prod-station is-review">
-              <div className="prod-rail-row" aria-hidden="true">
-                <span className="prod-tick" />
-                <span className="prod-rail" />
-                <span className="prod-station-num">02</span>
-              </div>
-              <div className="prod-station-title">Client reviews</div>
-              <p className="prod-station-copy">
+            <div className="how-item">
+              <h3>Client reviews</h3>
+              <p>
                 Send a version for review. They comment, ask for changes or
                 approve, and the decision stays on record with a date.
               </p>
             </div>
-            <div className="prod-station is-release">
-              <div className="prod-rail-row" aria-hidden="true">
-                <span className="prod-tick" />
-                <span className="prod-rail" />
-                <span className="prod-station-num">03</span>
-              </div>
-              <div className="prod-station-title">Paid, then unlocked</div>
-              <p className="prod-station-copy">
+            <div className="how-item">
+              <h3>Paid, then unlocked</h3>
+              <p>
                 Final files unlock on their own once the linked invoice is
-                paid. No chasing, no sending the zip early and hoping.
+                paid. No chasing, and no sending the zip early and hoping.
               </p>
             </div>
           </div>
+          <p className="landing-note">
+            Clients only see their own work, checked on the server. Every
+            version, comment and approval stays with the project.
+          </p>
         </section>
 
         <section className="landing-section" id="plans">
-          <div className="section-kicker">Plans</div>
-          <h2 className="section-heading">Start free, upgrade when it fills up</h2>
-          <div className="plans-table-wrap">
-            <table className="plans-table">
-              <thead>
-                <tr>
-                  <th scope="col">Plan</th>
-                  <th scope="col">Price</th>
-                  <th scope="col">What is included</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td className="plan-name-cell">{PLANS.free.name}</td>
-                  <td className="plan-price-cell">{PLANS.free.priceLabel}</td>
-                  <td>
-                    {PLANS.free.maxProjects} projects, {PLANS.free.maxClients}{" "}
-                    clients, approvals and comments.
-                  </td>
-                </tr>
-                <tr>
-                  <td className="plan-name-cell">{PLANS.pro.name}</td>
-                  <td className="plan-price-cell">{PLANS.pro.priceLabel}</td>
-                  <td>
-                    {PLANS.pro.maxProjects} projects, {PLANS.pro.maxClients}{" "}
-                    clients, payment gated files and the audit log.
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+          <h2 className="section-heading">Plans</h2>
+          <div className="plan-rows">
+            <div className="plan-row">
+              <div className="plan-name">{PLANS.free.name}</div>
+              <div className="plan-price">{PLANS.free.priceLabel}</div>
+              <p>
+                {PLANS.free.maxProjects} projects, {PLANS.free.maxClients}{" "}
+                clients, approvals and comments.
+              </p>
+            </div>
+            <div className="plan-row">
+              <div className="plan-name">{PLANS.pro.name}</div>
+              <div className="plan-price">{PLANS.pro.priceLabel}</div>
+              <p>
+                {PLANS.pro.maxProjects} projects, {PLANS.pro.maxClients}{" "}
+                clients, payment gated files and the audit log.
+              </p>
+            </div>
           </div>
-          <p className="meta" style={{ marginTop: 16 }}>
+          <p className="meta landing-note">
             Demo accounts use fictional data. Payments and plan upgrades are
             simulated and do not move real money.
           </p>

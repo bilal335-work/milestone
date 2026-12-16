@@ -18,7 +18,7 @@ export default function DashboardLoading() {
           <div className="nav-group">
             <span
               className="skel-bar"
-              style={{ width: 38, height: 9, margin: "0 10px 6px" }}
+              style={{ width: 38, height: 10, margin: "0 10px 6px" }}
             />
             <div className="nav-links">
               <span className="skel-bar skel-nav-item" />
@@ -27,11 +27,10 @@ export default function DashboardLoading() {
               <span className="skel-bar skel-nav-item" />
             </div>
           </div>
-
           <div className="nav-group">
             <span
               className="skel-bar"
-              style={{ width: 44, height: 9, margin: "0 10px 6px" }}
+              style={{ width: 44, height: 10, margin: "0 10px 6px" }}
             />
             <div className="nav-links">
               <span className="skel-bar skel-nav-item" />
@@ -42,7 +41,7 @@ export default function DashboardLoading() {
 
         <div className="spacer" />
         <div className="sidebar-footer">
-          <div className="who" style={{ display: "grid", gap: 6 }}>
+          <div style={{ display: "grid", gap: 6 }}>
             <span className="skel-bar" style={{ width: "60%", height: 12 }} />
             <span className="skel-bar" style={{ width: "45%", height: 10 }} />
           </div>
@@ -56,94 +55,56 @@ export default function DashboardLoading() {
             <div style={{ width: "100%" }}>
               <span
                 className="skel-bar"
-                style={{ width: 112, height: 10, marginBottom: 10 }}
+                style={{ width: 220, height: 30, marginBottom: 10 }}
               />
               <span
                 className="skel-bar"
-                style={{ width: 200, height: 32, marginBottom: 10 }}
+                style={{ width: 420, maxWidth: "100%", height: 14, marginBottom: 12 }}
               />
               <span
                 className="skel-bar"
-                style={{ width: 320, maxWidth: "100%", height: 14 }}
+                style={{ width: 520, maxWidth: "100%", height: 14 }}
               />
             </div>
-          </div>
-
-          <div className="stat-strip kpi-uneven">
-            <div className="stat-cell stat-featured">
-              <span className="skel-bar" style={{ width: "64%", height: 10 }} />
-              <span
-                className="skel-bar"
-                style={{ width: 52, height: 48, marginTop: 14 }}
-              />
-              <span
-                className="skel-bar"
-                style={{ width: "70%", height: 11, marginTop: 10 }}
-              />
-            </div>
-            {[0, 1, 2].map((idx) => (
-              <div className="stat-cell" key={idx}>
-                <span
-                  className="skel-bar"
-                  style={{ width: "68%", height: 10 }}
-                />
-                <span
-                  className="skel-bar"
-                  style={{ width: 44, height: 24, marginTop: 10 }}
-                />
-                <span
-                  className="skel-bar"
-                  style={{ width: "58%", height: 11, marginTop: 10 }}
-                />
-              </div>
-            ))}
           </div>
 
           <span
             className="skel-bar"
-            style={{ width: 136, height: 11, margin: "30px 0 10px" }}
+            style={{ width: 150, height: 15, margin: "32px 0 12px" }}
           />
-          <div className="sheet">
-            <div className="sheet-head-row">
-              <span className="skel-bar" style={{ width: 120, height: 10 }} />
-              <span className="skel-bar" style={{ width: 48, height: 10 }} />
-            </div>
-            {[0, 1, 2].map((idx) => (
-              <div className="sheet-row skel-sheet-row" key={idx}>
+          <div className="rows">
+            {[0, 1].map((idx) => (
+              <div className="row skel-row" key={idx}>
                 <div style={{ flex: 1, minWidth: 0, display: "grid", gap: 7 }}>
                   <span
                     className="skel-bar"
-                    style={{ width: `${52 - idx * 8}%`, height: 15 }}
+                    style={{ width: `${46 - idx * 8}%`, height: 15 }}
                   />
                   <span
                     className="skel-bar"
-                    style={{ width: `${38 + idx * 6}%`, height: 12 }}
+                    style={{ width: `${36 + idx * 6}%`, height: 12 }}
                   />
                 </div>
-                <span className="skel-bar" style={{ width: 92, height: 26 }} />
+                <span className="skel-bar" style={{ width: 92, height: 14 }} />
               </div>
             ))}
           </div>
 
           <span
             className="skel-bar"
-            style={{ width: 84, height: 11, margin: "30px 0 10px" }}
+            style={{ width: 84, height: 15, margin: "32px 0 12px" }}
           />
-          <div className="sheet">
-            <div className="sheet-head-row">
-              <span className="skel-bar" style={{ width: 116, height: 10 }} />
-              <span className="skel-bar" style={{ width: 68, height: 10 }} />
-            </div>
+          <div className="rows">
             {[0, 1].map((idx) => (
-              <div className="sheet-row skel-sheet-row" key={idx}>
+              <div className="row skel-row" key={idx}>
                 <div style={{ flex: 1, minWidth: 0, display: "grid", gap: 7 }}>
                   <span
                     className="skel-bar"
-                    style={{ width: `${46 + idx * 10}%`, height: 15 }}
+                    style={{ width: `${42 + idx * 10}%`, height: 15 }}
                   />
                   <span
                     className="skel-bar"
-                    style={{ width: `${34 + idx * 8}%`, height: 12 }}
+                    style={{ width: `${32 + idx * 8}%`, height: 12 }}
                   />
                 </div>
                 <span className="skel-bar" style={{ width: 124, height: 12 }} />

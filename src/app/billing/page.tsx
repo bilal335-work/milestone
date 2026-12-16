@@ -23,29 +23,20 @@ export default async function BillingPage() {
         <div>
           <h1>Billing and plan</h1>
           <p className="sub">
-            Your workspace plan and how much of it you're using. Limits are
+            Your workspace plan and how much of it you are using. Limits are
             checked on the server, not just hidden in the interface.
           </p>
-        </div>
-      </div>
-
-      <div className="stat-strip three">
-        <div className="stat-cell">
-          <div className="stat-label">Current plan</div>
-          <div className="stat-value">{plan.name}</div>
-          <div className="stat-sub mono">{plan.priceLabel}</div>
-        </div>
-        <div className="stat-cell">
-          <div className="stat-label">Projects</div>
-          <div className="stat-value">
-            {projectCount} / {plan.maxProjects}
-          </div>
-        </div>
-        <div className="stat-cell">
-          <div className="stat-label">Clients</div>
-          <div className="stat-value">
-            {clientCount} / {plan.maxClients}
-          </div>
+          <p className="summary-line">
+            You are on <strong>{plan.name}</strong> at {plan.priceLabel} ·{" "}
+            <strong>
+              {projectCount} of {plan.maxProjects}
+            </strong>{" "}
+            projects ·{" "}
+            <strong>
+              {clientCount} of {plan.maxClients}
+            </strong>{" "}
+            clients
+          </p>
         </div>
       </div>
 
@@ -53,7 +44,7 @@ export default async function BillingPage() {
         <>
           <h2>Upgrade</h2>
           <div className="panel">
-            <p style={{ marginTop: 0, maxWidth: "66ch" }}>
+            <p className="panel-copy">
               Pro raises the limits to {PLANS.pro.maxProjects} projects and{" "}
               {PLANS.pro.maxClients} clients for {PLANS.pro.priceLabel}. In
               this demo the upgrade is instant and free, so you can see the
@@ -63,16 +54,16 @@ export default async function BillingPage() {
             {user.role === "owner" ? (
               <UpgradeButton />
             ) : (
-              <p className="meta" style={{ marginBottom: 0 }}>
-                Only the workspace owner can change the plan. You're signed in
-                as a team member.
+              <p className="meta">
+                Only the workspace owner can change the plan. You are signed
+                in as a team member.
               </p>
             )}
           </div>
         </>
       ) : (
-        <p className="meta" style={{ marginTop: 20 }}>
-          You're on Pro in demo mode. No card was charged.
+        <p className="meta page-note">
+          You are on Pro in demo mode. No card was charged.
         </p>
       )}
     </Shell>

@@ -41,46 +41,30 @@ export default async function DashboardPage() {
     <Shell user={user}>
       <div className="page-head">
         <div>
-          <div className="page-kicker">Overview ledger</div>
           <h1>
             {isTeam(user) ? "Dashboard" : `Welcome, ${user.name.split(" ")[0]}`}
           </h1>
           <p className="sub">
             {isTeam(user)
               ? "What needs attention across your client projects."
-              : "Your projects, what's waiting on you, and what's ready to download."}
+              : "Your projects, what is waiting on you, and what is ready to download."}
           </p>
-        </div>
-      </div>
-
-      <div className="stat-strip kpi-uneven">
-        <div className="stat-cell stat-featured">
-          <div className="stat-label">Awaiting approval</div>
-          <div className="stat-value-hero">{awaiting.length}</div>
-          <div className="stat-sub mono">
-            {awaiting.length === 1
-              ? "1 deliverable in review"
-              : `${awaiting.length} deliverables in review`}
-          </div>
-        </div>
-        <div className="stat-cell">
-          <div className="stat-label">Active projects</div>
-          <div className="stat-value">{projects.length}</div>
-          <div className="stat-sub mono">in workspace</div>
-        </div>
-        <div className="stat-cell">
-          <div className="stat-label">Changes requested</div>
-          <div className="stat-value">{changes.length}</div>
-          <div className="stat-sub mono">open revisions</div>
-        </div>
-        <div className="stat-cell">
-          <div className="stat-label">Unpaid invoices</div>
-          <div className="stat-value">{unpaid.length}</div>
-          <div className="stat-sub mono">
-            {unpaid.length
-              ? formatMoney(unpaidTotal, "GBP")
-              : "Nothing outstanding"}
-          </div>
+          <p className="summary-line">
+            <strong>{awaiting.length}</strong>{" "}
+            {awaiting.length === 1 ? "deliverable" : "deliverables"} awaiting
+            approval · <strong>{projects.length}</strong> active{" "}
+            {projects.length === 1 ? "project" : "projects"} ·{" "}
+            <strong>{changes.length}</strong>{" "}
+            {changes.length === 1 ? "change" : "changes"} requested ·{" "}
+            <strong>{unpaid.length}</strong> unpaid{" "}
+            {unpaid.length === 1 ? "invoice" : "invoices"}
+            {unpaid.length > 0 && (
+              <>
+                {" "}
+                totalling <strong>{formatMoney(unpaidTotal, "GBP")}</strong>
+              </>
+            )}
+          </p>
         </div>
       </div>
 
@@ -88,31 +72,26 @@ export default async function DashboardPage() {
       {awaiting.length === 0 ? (
         <div className="empty">Nothing is waiting on approval right now.</div>
       ) : (
-        <div className="sheet">
-          <div className="sheet-head-row">
-            <span>Deliverable &amp; client</span>
-            <span>Status</span>
-          </div>
+        <div className="rows">
           {awaiting.map((d) => {
             const project = projects.find((p) => p.id === d.projectId);
             return (
-              <div className="sheet-row" key={d.id}>
+              <div className="row" key={d.id}>
                 <div className="row-head">
                   <div>
                     <div className="row-title">{d.title}</div>
                     <div className="meta-row">
                       <span>{project?.name}</span>
-                      <span className="sep">/</span>
+                      <span className="sep" aria-hidden="true">
+                        ·
+                      </span>
                       <span>{project ? clientName(project.clientId) : ""}</span>
                     </div>
                   </div>
-                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <div className="row-actions">
                     <StatusBadge status={d.status} />
-                    <Link
-                      className="btn secondary"
-                      href={`/projects/${d.projectId}`}
-                    >
-                      Open project
+                    <Link className="text-link" href={`/projects/${d.projectId}`}>
+                      Open project <span aria-hidden="true">→</span>
                     </Link>
                   </div>
                 </div>
@@ -131,15 +110,11 @@ export default async function DashboardPage() {
           )}
         </div>
       ) : (
-        <div className="sheet">
-          <div className="sheet-head-row">
-            <span>Project &amp; due date</span>
-            <span>Milestones</span>
-          </div>
+        <div className="rows">
           {projects.map((p) => {
             const ms = milestones.filter((m) => m.projectId === p.id);
             return (
-              <div className="sheet-row" key={p.id}>
+              <div className="row" key={p.id}>
                 <div className="row-head">
                   <div>
                     <div className="row-title">
@@ -147,15 +122,17 @@ export default async function DashboardPage() {
                     </div>
                     <div className="meta-row">
                       <span>{clientName(p.clientId)}</span>
-                      <span className="sep">/</span>
-                      <span className="mono">due {p.dueDate}</span>
+                      <span className="sep" aria-hidden="true">
+                        ·
+                      </span>
+                      <span>
+                        Due <span className="mono">{p.dueDate}</span>
+                      </span>
                     </div>
                   </div>
                   <MilestoneTrack items={ms} unit="milestones" />
                 </div>
-                <p className="meta" style={{ marginTop: 6, marginBottom: 0 }}>
-                  {p.summary}
-                </p>
+                <p className="meta row-summary">{p.summary}</p>
               </div>
             );
           })}

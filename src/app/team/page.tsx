@@ -39,25 +39,25 @@ export default async function TeamPage() {
       </div>
 
       <h2>Members</h2>
-      <div className="sheet">
+      <div className="rows">
         {members.map((member) => {
           const scopedClient = clientName(member.clientId);
           return (
-            <div className="sheet-row" key={member.id}>
+            <div className="row" key={member.id}>
               <div className="row-head">
                 <div>
                   <div className="row-title">{member.name}</div>
                   <div className="meta-row">
-                    <span className="mono">{member.email}</span>
+                    <span>{member.email}</span>
                     {scopedClient && (
                       <>
-                        <span className="sep">/</span>
+                        <span className="sep" aria-hidden="true">·</span>
                         <span>{scopedClient}</span>
                       </>
                     )}
                   </div>
                 </div>
-                <span className="badge draft">{member.role}</span>
+                <span className="plain-role">{member.role === "owner" ? "Owner" : member.role === "member" ? "Team member" : "Client"}</span>
               </div>
             </div>
           );
@@ -91,22 +91,14 @@ export default async function TeamPage() {
                 <tbody>
                   {invites.map((invite) => (
                     <tr key={invite.id}>
-                      <td className="mono">{invite.email}</td>
+                      <td>{invite.email}</td>
                       <td>
                         {invite.role}
                         {invite.clientName ? ` (${invite.clientName})` : ""}
                       </td>
                       <td>
-                        <span
-                          className={`badge ${
-                            invite.status === "accepted"
-                              ? "approved"
-                              : invite.status === "expired"
-                                ? "void"
-                                : "in_review"
-                          }`}
-                        >
-                          <span className="badge-dot" aria-hidden="true" />
+                        <span className={`status ${invite.status === "accepted" ? "approved" : invite.status === "expired" ? "void" : "in_review"}`}>
+                          <span className="status-dot" aria-hidden="true" />
                           {invite.status}
                         </span>
                       </td>

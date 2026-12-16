@@ -51,7 +51,7 @@ export default function ActivityFeed({ initial }: { initial: Entry[] }) {
               <span>{entry.actorName}</span>
             </div>
           </div>
-          <span className="badge draft mono">{entry.action}</span>
+          <span className="plain-action">{entry.action.replace(/[._]/g, " ")}</span>
         </div>
       ))}
     </div>

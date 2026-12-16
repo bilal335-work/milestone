@@ -71,38 +71,23 @@ export default async function Shell({
 
         <div className="spacer" />
         <div className="sidebar-footer">
-          <div className="title-block-footer">
-            <div className="tb-cell">
-              <div className="tb-label">Signed in as</div>
-              <div className="tb-value">{user.name}</div>
-            </div>
-            <div className="tb-row">
-              <div className="tb-cell">
-                <div className="tb-label">Role</div>
-                <div className="tb-value">
-                  {user.role === "client" ? "Client" : user.role}
-                </div>
-              </div>
-              <div className="tb-cell">
-                <div className="tb-label">Workspace</div>
-                <div className="tb-value">{organisation.name}</div>
-              </div>
-            </div>
+          <div className="account-line">
+            <span className="account-name">{user.name}</span>
+            <span className="account-meta">
+              {user.role === "client" ? "Client" : user.role === "owner" ? "Owner" : "Team member"} · {organisation.name}
+            </span>
           </div>
+          {isDemoWorkspace && (
+            <p className="demo-note">
+              Demo workspace. Fernwood Studio and its clients are fictional,
+              and payments here do not move real money.
+            </p>
+          )}
           <LogoutButton />
         </div>
       </nav>
 
       <div className="workspace">
-        {isDemoWorkspace && (
-          <div className="demo-strip">
-            <span className="demo-tag">Demo</span>
-            <span>
-              Fernwood Studio and its clients are fictional, and payments
-              here do not move real money.
-            </span>
-          </div>
-        )}
         <main className="main" id="main">{children}</main>
       </div>
     </div>

@@ -53,7 +53,6 @@ export default function LoginPage() {
 
   return (
     <AuthSheet
-      kicker="Workspace access"
       footer={
         <p className="meta" style={{ marginTop: 14 }}>
           Need a new workspace? <Link href="/signup">Create an account</Link>.
@@ -82,14 +81,14 @@ export default function LoginPage() {
                 </span>
                 <span className="demo-account-sub">{account.detail}</span>
               </span>
-              <span className="mono" style={{ fontSize: 12 }}>
-                Enter
+              <span className="demo-enter" aria-hidden="true">
+                →
               </span>
             </button>
           ))}
         </div>
 
-        <div className="divider-label">or email and password</div>
+        <div className="divider-label">Or use email and password</div>
 
         <form
           onSubmit={(event) => {

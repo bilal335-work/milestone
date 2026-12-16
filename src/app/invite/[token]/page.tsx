@@ -18,7 +18,7 @@ export default async function InvitePage({
   ]);
 
   return (
-    <AuthSheet kicker="Workspace invite">
+    <AuthSheet>
         {!result.ok ? (
           <>
             <h1 className="auth-title">Invite unavailable</h1>
@@ -43,7 +43,7 @@ export default async function InvitePage({
             {signedInUser && (
               <div className="notice" style={{ marginBottom: 14 }}>
                 You're currently signed in as {signedInUser.name} (
-                <span className="mono">{signedInUser.email}</span>). Accepting
+                <span>{signedInUser.email}</span>). Accepting
                 this invite switches your session to the new account.
               </div>
             )}

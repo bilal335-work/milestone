@@ -3,7 +3,7 @@ import AuthSheet from "@/components/AuthSheet";
 
 export default function NotFound() {
   return (
-    <AuthSheet kicker="Sheet not found">
+    <AuthSheet>
       <h1 className="auth-title">That page does not exist.</h1>
       <p className="sub">
         It might have been moved, or you might not have access to it. Client

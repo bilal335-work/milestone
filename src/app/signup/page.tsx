@@ -34,7 +34,7 @@ export default function SignupPage() {
   }
 
   return (
-    <AuthSheet kicker="New workspace"
+    <AuthSheet
       footer={
         <p className="meta" style={{ marginTop: 14 }}>
           Already have an account? <Link href="/login">Sign in</Link>.

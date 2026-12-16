@@ -47,23 +47,23 @@ export default async function ClientsPage() {
           projects and invite them.
         </div>
       ) : (
-        <div className="sheet">
+        <div className="rows">
           {clients.map((client) => {
             const count = projects.filter(
               (p) => p.clientId === client.id,
             ).length;
             return (
-              <div className="sheet-row" key={client.id}>
+              <div className="row" key={client.id}>
                 <div className="row-head">
                   <div>
                     <div className="row-title">{client.name}</div>
                     <div className="meta-row">
                       <span>{client.contactName}</span>
-                      <span className="sep">/</span>
-                      <span className="mono">{client.contactEmail}</span>
+                      <span className="sep" aria-hidden="true">·</span>
+                      <span>{client.contactEmail}</span>
                     </div>
                   </div>
-                  <span className="mono meta">
+                  <span className="meta">
                     {count} project{count === 1 ? "" : "s"}
                   </span>
                 </div>

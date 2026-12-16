@@ -39,41 +39,23 @@ export default async function ProjectPage({
     <Shell user={user}>
       <div className="breadcrumb">
         <Link href="/projects">Projects</Link>
-        <span className="sep">/</span>
+        <span className="sep" aria-hidden="true">·</span>
         <span>{project.name}</span>
       </div>
 
-      <div className="title-block-head">
-        <div className="title-block-main">
-          <div>
-            <div className="page-kicker">Project record</div>
-            <h1>{project.name}</h1>
-            <p className="sub" style={{ marginBottom: 0 }}>{project.summary}</p>
-          </div>
-          <MilestoneTrack items={milestones} unit="milestones" />
+      <div className="page-head project-head">
+        <div>
+          <h1>{project.name}</h1>
+          <p className="sub">{project.summary}</p>
+          <p className="summary-line">
+            {client?.name ?? "Client not set"} · Due{" "}
+            <span className="mono">{project.dueDate}</span> ·{" "}
+            {milestones.filter((m) => m.done).length} of {milestones.length}{" "}
+            milestones done · {deliverables.length}{" "}
+            {deliverables.length === 1 ? "deliverable" : "deliverables"}
+          </p>
         </div>
-        <div className="title-block-cells">
-          <div className="title-block-cell">
-            <div className="title-block-cell-key">Client</div>
-            <div className="title-block-cell-val">{client?.name ?? "Not set"}</div>
-          </div>
-          <div className="title-block-cell">
-            <div className="title-block-cell-key">Due</div>
-            <div className="title-block-cell-val">{project.dueDate}</div>
-          </div>
-          <div className="title-block-cell">
-            <div className="title-block-cell-key">Milestones</div>
-            <div className="title-block-cell-val">
-              {milestones.filter((m) => m.done).length} of {milestones.length} done
-            </div>
-          </div>
-          <div className="title-block-cell">
-            <div className="title-block-cell-key">Deliverables</div>
-            <div className="title-block-cell-val">
-              {deliverables.length} on sheet
-            </div>
-          </div>
-        </div>
+        <MilestoneTrack items={milestones} unit="milestones" />
       </div>
 
       <h2>Milestones</h2>
@@ -83,23 +65,23 @@ export default async function ProjectPage({
           listed here once added.
         </div>
       ) : (
-        <div className="milestone-rail">
+        <div className="milestone-list">
           {milestones.map((m, index) => {
             const current = !m.done && milestones.slice(0, index).every((x) => x.done);
             return (
               <div
                 key={m.id}
-                className={`milestone-station${m.done ? " done" : current ? " current" : ""}`}
+                className={`milestone-item${m.done ? " done" : current ? " current" : ""}`}
               >
-                <div className="milestone-station-top" aria-hidden="true">
+                <div className="milestone-item-top" aria-hidden="true">
                   <span className="milestone-node">
                     {m.done ? <CheckIcon size={10} /> : null}
                   </span>
                   <span className="milestone-line" />
                 </div>
-                <div className="milestone-station-title">{m.title}</div>
-                <div className="milestone-station-meta">
-                  <span>due {m.dueDate}</span>
+                <div className="milestone-item-title">{m.title}</div>
+                <div className="milestone-item-meta">
+                  <span>Due <span className="mono">{m.dueDate}</span></span>
                   <span>{m.done ? "Done" : current ? "Current" : "To do"}</span>
                 </div>
               </div>
@@ -114,7 +96,7 @@ export default async function ProjectPage({
           Nothing delivered yet. Files and approvals will show up here.
         </div>
       ) : (
-        <div className="list">
+        <div className="deliverable-list">
           {deliverables.map((d) => {
             const invoice = invoices.find((i) => i.id === d.invoiceId);
             const downloadable = canDownload(user, project, d, invoice);
@@ -123,12 +105,7 @@ export default async function ProjectPage({
               0,
             );
             return (
-              <div className="panel approval-sheet" key={d.id}>
-                <div className="approval-sheet-bar">
-                  <span>Approval sheet</span>
-                  <span>{d.isFinal ? "Final files" : "For review"}</span>
-                </div>
-                <div className="approval-sheet-body">
+              <section className="deliverable" key={d.id}>
                 <div className="row-head">
                   <div>
                     <div className="row-title">{d.title}</div>
@@ -167,12 +144,12 @@ export default async function ProjectPage({
                             </td>
                             <td>
                               {downloadable ? (
-                                <span className="badge unlocked">
+                                <span className="access-note">
                                   <UnlockIcon size={12} />
                                   Download available (demo)
                                 </span>
                               ) : (
-                                <span className="badge locked">
+                                <span className="access-note">
                                   <LockIcon size={12} />
                                   Locked until {invoice?.number ?? "the invoice"} is paid
                                 </span>
@@ -186,16 +163,8 @@ export default async function ProjectPage({
                 )}
 
                 {d.isFinal && invoice && (
-                  <div
-                    className={
-                      !downloadable
-                        ? "gate-bar locked"
-                        : invoice.status === "paid"
-                          ? "gate-bar unlocked"
-                          : "gate-bar team-info"
-                    }
-                  >
-                    <span className="gate-left">
+                  <div className="gate-note-block">
+                    <span className="gate-note">
                       {!downloadable || (isTeam(user) && invoice.status !== "paid") ? (
                         <LockIcon size={14} />
                       ) : (
@@ -206,11 +175,11 @@ export default async function ProjectPage({
                           ? `Final files locked until ${invoice.number} (${formatMoney(invoice.amountCents, invoice.currency)}) is paid.`
                           : invoice.status === "paid"
                             ? `Final files unlocked (${invoice.number} paid, ${formatMoney(invoice.amountCents, invoice.currency)}).`
-                            : `Payment gate active for client: linked to ${invoice.number} (${formatMoney(invoice.amountCents, invoice.currency)}), currently ${invoice.status}.`}
+                            : `For the client, final files are linked to ${invoice.number} (${formatMoney(invoice.amountCents, invoice.currency)}), currently ${invoice.status}.`}
                       </span>
                     </span>
                     {!downloadable && (
-                      <Link href="/invoices" className="mono" style={{ fontSize: 12.5, fontWeight: 500 }}>
+                      <Link href="/invoices" className="text-link">
                         Go to invoices
                       </Link>
                     )}
@@ -221,8 +190,7 @@ export default async function ProjectPage({
                   deliverableId={d.id}
                   transitions={allowedTransitions(user, project, d)}
                 />
-                </div>
-              </div>
+              </section>
             );
           })}
         </div>
@@ -235,7 +203,7 @@ export default async function ProjectPage({
         <div className="comment-list">
           {comments.map((c) => (
             <div className="comment" key={c.id}>
-              <div className="avatar-box" aria-hidden="true">
+              <div className="avatar" aria-hidden="true">
                 {initials(c.authorName)}
               </div>
               <div className="comment-body">
@@ -252,7 +220,7 @@ export default async function ProjectPage({
         </div>
       )}
 
-      <div className="panel" style={{ marginTop: 18 }}>
+      <div className="comment-form-wrap">
         <CommentForm projectId={project.id} />
       </div>
     </Shell>

@@ -40,12 +40,12 @@ export default async function ApprovalsPage() {
           Nothing needs approval right now. Nice and quiet.
         </div>
       ) : (
-        <div className="sheet">
+        <div className="rows">
           {queue.map((d) => {
             const project = byId.get(d.projectId)!;
             const latest = d.files[0];
             return (
-              <div className="sheet-row" key={d.id}>
+              <div className="row" key={d.id}>
                 <div className="row-head">
                   <div>
                     <div className="row-title">{d.title}</div>
@@ -53,7 +53,7 @@ export default async function ApprovalsPage() {
                       <Link href={`/projects/${project.id}`}>{project.name}</Link>
                       {latest && (
                         <>
-                          <span className="sep">/</span>
+                          <span className="sep" aria-hidden="true">·</span>
                           <span className="mono">
                             {latest.fileName} (v{latest.version})
                           </span>
@@ -63,7 +63,7 @@ export default async function ApprovalsPage() {
                   </div>
                   <StatusBadge status={d.status} />
                 </div>
-                <p className="meta" style={{ marginTop: 8, marginBottom: 0 }}>
+                <p className="meta row-summary">
                   {d.description}
                 </p>
                 <DeliverableActions

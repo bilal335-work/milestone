@@ -36,7 +36,6 @@ export default async function ProjectsPage() {
     <Shell user={user}>
       <div className="page-head">
         <div>
-          <div className="page-kicker">Project index</div>
           <h1>Projects</h1>
           <p className="sub">
             {isTeam(user)
@@ -54,18 +53,14 @@ export default async function ProjectsPage() {
             : "Your studio will add your project here when work starts."}
         </div>
       ) : (
-        <div className="sheet numbered">
-          <div className="sheet-head-row">
-            <span>Project &amp; open work</span>
-            <span>Milestones</span>
-          </div>
+        <div className="rows">
           {projects.map((p) => {
             const open = deliverables.filter(
               (d) => d.projectId === p.id && d.status !== "approved",
             ).length;
             const ms = milestones.filter((m) => m.projectId === p.id);
             return (
-              <div className="sheet-row" key={p.id}>
+              <div className="row" key={p.id}>
                 <div className="row-head">
                   <div>
                     <div className="row-title">
@@ -75,17 +70,17 @@ export default async function ProjectsPage() {
                     </div>
                     <div className="meta-row">
                       <span>{clientName(p.clientId)}</span>
-                      <span className="sep">/</span>
-                      <span className="mono">due {p.dueDate}</span>
-                      <span className="sep">/</span>
-                      <span className="mono">
+                      <span className="sep" aria-hidden="true">·</span>
+                      <span>Due <span className="mono">{p.dueDate}</span></span>
+                      <span className="sep" aria-hidden="true">·</span>
+                      <span>
                         {open} open deliverable{open === 1 ? "" : "s"}
                       </span>
                     </div>
                   </div>
                   <MilestoneTrack items={ms} unit="milestones" />
                 </div>
-                <p className="meta" style={{ marginTop: 6, marginBottom: 0 }}>
+                <p className="meta row-summary">
                   {p.summary}
                 </p>
               </div>

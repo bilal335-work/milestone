@@ -32,44 +32,22 @@ export default async function InvoicesPage() {
     <Shell user={user}>
       <div className="page-head">
         <div>
-          <div className="page-kicker">Billing ledger</div>
           <h1>Invoices</h1>
           <p className="sub">
             {isTeam(user)
               ? "Client invoices. Final files unlock on their own once an invoice is paid."
               : "Your invoices. Paying one unlocks the final files linked to it straight away."}
           </p>
+          {invoices.length > 0 && (
+            <p className="summary-line">
+              <strong>{formatMoney(openTotal, currency)}</strong> outstanding
+              across {openInvoices.length} open{" "}
+              {openInvoices.length === 1 ? "invoice" : "invoices"} ·{" "}
+              <strong>{formatMoney(paidTotal, currency)}</strong> paid to date
+            </p>
+          )}
         </div>
       </div>
-
-      {invoices.length > 0 && (
-        <div className="stat-strip three" style={{ marginBottom: 22 }}>
-          <div className="stat-cell stat-featured">
-            <div className="stat-label">Outstanding balance</div>
-            <div className="stat-value">
-              {formatMoney(openTotal, currency)}
-            </div>
-            <div className="stat-sub mono">
-              {openInvoices.length} open invoice
-              {openInvoices.length === 1 ? "" : "s"}
-            </div>
-          </div>
-          <div className="stat-cell">
-            <div className="stat-label">Paid to date</div>
-            <div className="stat-value">
-              {formatMoney(paidTotal, currency)}
-            </div>
-            <div className="stat-sub mono">
-              {paidInvoices.length} settled
-            </div>
-          </div>
-          <div className="stat-cell">
-            <div className="stat-label">Total records</div>
-            <div className="stat-value">{invoices.length}</div>
-            <div className="stat-sub mono">invoice documents</div>
-          </div>
-        </div>
-      )}
 
       {invoices.length === 0 ? (
         <div className="empty">
@@ -78,73 +56,63 @@ export default async function InvoicesPage() {
             : "No invoices yet. Your invoices will appear here, and paying unlocks final files."}
         </div>
       ) : (
-        <div className="invoice-list">
+        <div className="rows">
           {invoices.map((invoice) => {
             const project = projects.find((p) => p.id === invoice.projectId);
             const client = clients.find((c) => c.id === invoice.clientId);
+            const statusLabel =
+              invoice.status === "paid"
+                ? "Paid"
+                : invoice.status === "void"
+                  ? "Void"
+                  : "Open";
             return (
-              <article className="invoice-doc" key={invoice.id}>
-                <div className="invoice-doc-head">
-                  <div className="invoice-doc-cell">
-                    <div className="invoice-doc-cell-key">Invoice</div>
-                    <div className="invoice-doc-cell-val">{invoice.number}</div>
+              <article className="row invoice-row-wrap" key={invoice.id}>
+                <div className="row-head">
+                  <div>
+                    <div className="row-title">{invoice.description}</div>
+                    <div className="meta-row">
+                      <span className="mono">{invoice.number}</span>
+                      <span className="sep" aria-hidden="true">
+                        ·
+                      </span>
+                      <span>{client?.name ?? "Not set"}</span>
+                      <span className="sep" aria-hidden="true">
+                        ·
+                      </span>
+                      <span>
+                        Due <span className="mono">{invoice.dueDate}</span>
+                      </span>
+                      {project && (
+                        <>
+                          <span className="sep" aria-hidden="true">
+                            ·
+                          </span>
+                          <Link href={`/projects/${project.id}`}>
+                            {project.name}
+                          </Link>
+                        </>
+                      )}
+                    </div>
                   </div>
-                  <div className="invoice-doc-cell">
-                    <div className="invoice-doc-cell-key">Client</div>
-                    <div className="invoice-doc-cell-val">{client?.name ?? "Not set"}</div>
-                  </div>
-                  <div className="invoice-doc-cell">
-                    <div className="invoice-doc-cell-key">Due</div>
-                    <div className="invoice-doc-cell-val">{invoice.dueDate}</div>
-                  </div>
-                  <div className="invoice-doc-cell">
-                    <span className={`badge ${invoice.status}`}>
-                      <span className="badge-dot" aria-hidden="true" />
-                      {invoice.status === "paid" ? "Paid" : invoice.status === "void" ? "Void" : "Open"}
+                  <div className="invoice-side">
+                    <div className="invoice-amount">
+                      {formatMoney(invoice.amountCents, invoice.currency)}
+                    </div>
+                    <span className={`status ${invoice.status}`}>
+                      <span className="status-dot" aria-hidden="true" />
+                      {statusLabel}
                     </span>
                   </div>
                 </div>
 
-                <div className="invoice-doc-body">
-                  <div className="invoice-row">
-                    <div>
-                      <div className="row-title">{invoice.description}</div>
-                      <div className="meta-row">
-                        <span className="mono">due {invoice.dueDate}</span>
-                        {project && (
-                          <>
-                            <span className="sep">/</span>
-                            <Link href={`/projects/${project.id}`}>
-                              {project.name}
-                            </Link>
-                          </>
-                        )}
-                      </div>
-                    </div>
-
-                    <div>
-                      <div className="invoice-amount">
-                        {formatMoney(invoice.amountCents, invoice.currency)}
-                      </div>
-                      {invoice.paidAt && (
-                        <div
-                          className="meta mono num-right"
-                          style={{ fontSize: 11.5 }}
-                        >
-                          Paid {new Date(invoice.paidAt).toLocaleString("en-GB")}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="invoice-doc-foot">
-                  <span className="meta mono" style={{ marginTop: 0, fontSize: 12 }}>
+                <div className="invoice-foot">
+                  <span className="meta">
                     {invoice.status === "open"
-                      ? "Final files unlock automatically once paid"
+                      ? "Final files unlock automatically once paid."
                       : invoice.status === "paid"
-                        ? "Payment recorded, linked final files unlocked"
-                        : "Invoice voided"}
+                        ? `Payment recorded${invoice.paidAt ? ` on ${new Date(invoice.paidAt).toLocaleString("en-GB")}` : ""}. Linked final files are unlocked.`
+                        : "This invoice was voided."}
                   </span>
                   {invoice.status === "open" && (
                     <PayInvoiceButton invoiceId={invoice.id} />
@@ -156,10 +124,10 @@ export default async function InvoicesPage() {
         </div>
       )}
 
-      <p className="meta" style={{ marginTop: 18 }}>
-        Demo payments don't take a card and don't move money. The production
-        version uses Stripe Checkout, with invoice status set by verified
-        webhooks.
+      <p className="meta page-note">
+        Demo payments do not take a card and do not move money. The
+        production version uses Stripe Checkout, with invoice status set by
+        verified webhooks.
       </p>
     </Shell>
   );
