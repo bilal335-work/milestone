@@ -262,6 +262,9 @@ export const FERNLY_STYLE = `
 @media (min-width:768px){.fy-set{gap:16px;grid-template-columns:220px minmax(0,1fr)}}
 @media (min-width:1280px){.fy-set{grid-template-columns:260px minmax(0,1fr);max-width:1080px}}
 .fy-heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,minmax(0,1fr));grid-template-columns:repeat(20,minmax(0,1fr));gap:3px}
+.fy-root table th{color:inherit;font-size:inherit;font-weight:inherit;border-bottom:0}
+.fy-root table td{border-bottom:0}
+.fy-dark .skel-bar{background:linear-gradient(90deg,#1d2820 0%,#28362c 50%,#1d2820 100%);background-size:200% 100%}
 `;
 
 /* ------------------------------------------------------------------ atoms */

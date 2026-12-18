@@ -453,7 +453,8 @@ export function TeamView({
                 </div>
 
                 <p className="mt-4 truncate text-[13px] text-muted-foreground">
-                  Working on <b className="font-semibold text-foreground">{m.task}</b>
+                  Working on{" "}
+                  <b className="font-semibold text-foreground">{m.task}</b>
                 </p>
 
                 <div className="mt-3.5">

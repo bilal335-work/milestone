@@ -4,7 +4,9 @@
  * Fernly — Project Management Dashboard with Kanban, a free piece by Code and Chill.
  * Full Fernly app, all 7 pages: https://codeandchill.store/templates/fernly?utm_source=21st&utm_medium=code
  */
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { usePortalShell } from "@/components/PortalFrame";
 import {
   FERNLY_STYLE,
   fernlyDashboardHref,
@@ -875,9 +877,9 @@ function DashboardView({ q, stats, projects, team, today, elapsed, running, week
                     <span className="min-w-0">
                       <span className="block truncate text-[15px] font-medium leading-[1.3]">
                         {p.href ? (
-                          <a href={p.href} className="text-inherit no-underline hover:underline">
+                          <Link href={p.href} prefetch={true} className="text-inherit no-underline hover:underline">
                             <Highlight text={p.name} q={q} />
-                          </a>
+                          </Link>
                         ) : (
                           <Highlight text={p.name} q={q} />
                         )}
@@ -957,7 +959,8 @@ function DashboardView({ q, stats, projects, team, today, elapsed, running, week
                       <Highlight text={m.name} q={q} />
                     </span>
                     <span className="truncate text-[12.5px] text-[var(--fy-faint)]">
-                      Working on <b className="font-semibold text-foreground">{m.task}</b>
+                      Working on{" "}
+                      <b className="font-semibold text-foreground">{m.task}</b>
                     </span>
                   </span>
                   <span className={`flex-none rounded-md px-2 py-0.5 text-[11px] font-medium shadow-[inset_0_0_0_1px_currentColor] ${pillCls[m.state]}`}>{pillTxt[m.state]}</span>
@@ -2506,6 +2509,7 @@ export default function FernlyDashboard(props: FernlyDashboardProps) {
     nextReminder = null,
   } = props;
   const router = useRouter();
+  const shell = usePortalShell();
   const [loggingOut, setLoggingOut] = useState(false);
   const handleLogout = async () => {
     if (loggingOut) return;
@@ -2590,8 +2594,8 @@ export default function FernlyDashboard(props: FernlyDashboardProps) {
       p.id === ME ? { ...p, name: me, src: userAvatar } : p,
     );
   }, [peopleProp, me, userAvatar]);
-  const q = query.trim().toLowerCase();
-  const dark = theme === "dark";
+  const q = (shell ? shell.query : query).trim().toLowerCase();
+  const dark = (shell ? shell.theme : theme) === "dark";
   const openCount = tasks.filter((t) => t.status !== "done").length;
   const sprintPct = tasks.length
     ? Math.round(
@@ -2600,7 +2604,14 @@ export default function FernlyDashboard(props: FernlyDashboardProps) {
     : 0;
   const unread = notes.some((n) => n.unread);
 
+  const setShellCounts = shell?.setCounts;
   useEffect(() => {
+    if (!setShellCounts) return;
+    setShellCounts({ openCount, sprintPct });
+  }, [setShellCounts, openCount, sprintPct]);
+
+  useEffect(() => {
+    if (shell) return;
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -2610,7 +2621,7 @@ export default function FernlyDashboard(props: FernlyDashboardProps) {
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, []);
+  }, [shell]);
 
   const ticking = tracker.since !== null;
   useEffect(() => {
@@ -2736,6 +2747,7 @@ export default function FernlyDashboard(props: FernlyDashboardProps) {
     });
     if (!result.ok) return result.error ?? "Profile didn't save";
     setProfile(next);
+    shell?.setUserInfo({ name: next.name, email: next.email });
     router.refresh();
     return null;
   };
@@ -2964,6 +2976,125 @@ export default function FernlyDashboard(props: FernlyDashboardProps) {
 
   const rootStyle = { "--fy-a": accent } as CSSProperties;
 
+  const viewBody = (
+    <motion.div
+      key={view}
+      variants={viewV}
+      initial="hidden"
+      animate="show"
+      exit="exit"
+      className="flex min-h-0 flex-1 flex-col lg:h-full"
+    >
+      {view === "dashboard" ? (
+        <DashboardView
+          q={q}
+          stats={stats}
+          projects={projects}
+          team={team}
+          today={today}
+          elapsed={elapsed}
+          running={tracker.since !== null}
+          weekBars={weekBars}
+          nextReminder={nextReminder}
+          canManage={canManage}
+          canInvite={canInvite}
+          onTracker={onTracker}
+          onDialog={openDialog}
+          onGo={go}
+        />
+      ) : view === "tasks" ? (
+        <TasksView q={q} tasks={tasks} setTasks={setTasks} people={people} today={today} fresh={fresh} onDialog={openDialog} onToast={say} onTaskMove={onTaskMove} />
+      ) : view === "calendar" ? (
+        <CalendarView q={q} people={people} today={today} weekStart={weekStart} events={events} />
+      ) : view === "settings" ? (
+        <SettingsView
+          theme={shell ? shell.theme : theme}
+          onTheme={(t) => {
+            setTheme(t);
+            if (shell) {
+              shell.setTheme(t);
+            } else {
+              try {
+                window.localStorage.setItem("milestone.theme", t);
+              } catch {
+                // ignore storage issues
+              }
+            }
+            say(`Theme set to ${t}`);
+          }}
+          accent={shell ? shell.accent : accent}
+          onAccent={(hex) => {
+            setAccent(hex);
+            shell?.setAccent(hex);
+            void persistSettings({ accent: hex });
+            say(`Accent set to ${ACCENTS.find((a) => a.hex === hex)?.label ?? "custom"}`);
+          }}
+          weekStart={weekStart}
+          onWeekStart={(w) => {
+            setWeekStart(w);
+            void persistSettings({ weekStart: w });
+            say(`Weeks now start on ${w === 1 ? "Monday" : "Sunday"}`);
+          }}
+          profile={profile}
+          userAvatar={userAvatar}
+          notifications={notifications}
+          onNotifications={(next) => {
+            setNotifications(next);
+            void persistSettings({ notifications: next });
+          }}
+          onProfile={saveProfile}
+          onLogout={handleLogout}
+          loggingOut={loggingOut}
+          onToast={say}
+        />
+      ) : view === "analytics" ? (
+        <AnalyticsView onToast={say} analytics={analytics} contributors={contributors} heatmap={heatmap} />
+      ) : view === "team" ? (
+        <TeamView q={q} members={teammateList} onAddMember={() => openDialog("member")} canAddMember={canInvite} />
+      ) : view === "help" ? (
+        <HelpView q={q} onToast={say} />
+      ) : (
+        <LockedView id={view} />
+      )}
+    </motion.div>
+  );
+
+  const overlays = (
+    <>
+      <AnimatePresence>
+        {dialog ? (
+          <Dialog key={dialog} title={dialogs[dialog].title} submit={dialogs[dialog].submit} fields={dialogs[dialog].fields} onClose={() => setDialog(null)} onSubmit={(v) => submit(dialog, v)} />
+        ) : null}
+      </AnimatePresence>
+
+      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[84px] z-[70] flex justify-center px-4 lg:bottom-6">
+        <AnimatePresence>
+          {toast ? (
+            <motion.p
+              key={toast.id}
+              initial={{ opacity: 0, y: 18, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, transition: { duration: 0.3, ease: E_IN } }}
+              transition={{ type: "spring", bounce: 0, duration: 0.45 }}
+              className="max-w-full rounded-full bg-[var(--fy-950)] px-[18px] py-3 text-sm font-medium text-[#f1f8f3] shadow-[0_16px_40px_-14px_rgb(13_58_35/0.6)]"
+            >
+              {toast.msg}
+            </motion.p>
+          ) : null}
+        </AnimatePresence>
+      </div>
+    </>
+  );
+
+  if (shell) {
+    return (
+      <>
+        {viewBody}
+        {overlays}
+      </>
+    );
+  }
+
   return (
     <MotionConfig reducedMotion="never">
       <div className={`fy-root ${dark ? "fy-dark" : ""} w-full ${className}`} style={rootStyle}>
@@ -3070,74 +3201,7 @@ export default function FernlyDashboard(props: FernlyDashboardProps) {
               className="fy-scroll min-w-0 flex-1 rounded-[22px] bg-muted px-2.5 pb-28 pt-3.5 sm:rounded-[26px] sm:px-[18px] lg:min-h-0 lg:overflow-y-auto lg:pb-[14px]"
             >
               <AnimatePresence mode="wait">
-                <motion.div key={view} variants={viewV} initial="hidden" animate="show" exit="exit" className="lg:flex lg:h-full lg:min-h-0 lg:flex-col">
-                  {view === "dashboard" ? (
-                    <DashboardView
-                      q={q}
-                      stats={stats}
-                      projects={projects}
-                      team={team}
-                      today={today}
-                      elapsed={elapsed}
-                      running={tracker.since !== null}
-                      weekBars={weekBars}
-                      nextReminder={nextReminder}
-                      canManage={canManage}
-                      canInvite={canInvite}
-                      onTracker={onTracker}
-                      onDialog={openDialog}
-                      onGo={go}
-                    />
-                  ) : view === "tasks" ? (
-                    <TasksView q={q} tasks={tasks} setTasks={setTasks} people={people} today={today} fresh={fresh} onDialog={openDialog} onToast={say} onTaskMove={onTaskMove} />
-                  ) : view === "calendar" ? (
-                    <CalendarView q={q} people={people} today={today} weekStart={weekStart} events={events} />
-                  ) : view === "settings" ? (
-                    <SettingsView
-                      theme={theme}
-                      onTheme={(t) => {
-                        setTheme(t);
-                        try {
-                          window.localStorage.setItem("milestone.theme", t);
-                        } catch {
-                          // ignore storage issues
-                        }
-                        say(`Theme set to ${t}`);
-                      }}
-                      accent={accent}
-                      onAccent={(hex) => {
-                        setAccent(hex);
-                        void persistSettings({ accent: hex });
-                        say(`Accent set to ${ACCENTS.find((a) => a.hex === hex)?.label ?? "custom"}`);
-                      }}
-                      weekStart={weekStart}
-                      onWeekStart={(w) => {
-                        setWeekStart(w);
-                        void persistSettings({ weekStart: w });
-                        say(`Weeks now start on ${w === 1 ? "Monday" : "Sunday"}`);
-                      }}
-                      profile={profile}
-                      userAvatar={userAvatar}
-                      notifications={notifications}
-                      onNotifications={(next) => {
-                        setNotifications(next);
-                        void persistSettings({ notifications: next });
-                      }}
-                      onProfile={saveProfile}
-                      onLogout={handleLogout}
-                      loggingOut={loggingOut}
-                      onToast={say}
-                    />
-                  ) : view === "analytics" ? (
-                    <AnalyticsView onToast={say} analytics={analytics} contributors={contributors} heatmap={heatmap} />
-                  ) : view === "team" ? (
-                    <TeamView q={q} members={teammateList} onAddMember={() => openDialog("member")} canAddMember={canInvite} />
-                  ) : view === "help" ? (
-                    <HelpView q={q} onToast={say} />
-                  ) : (
-                    <LockedView id={view} />
-                  )}
-                </motion.div>
+                {viewBody}
               </AnimatePresence>
             </motion.main>
           </div>
@@ -3145,28 +3209,7 @@ export default function FernlyDashboard(props: FernlyDashboardProps) {
 
         <FernlyTabBar activeView={view} onGoView={go} openCount={openCount} canManage={canManage} />
 
-        <AnimatePresence>
-          {dialog ? (
-            <Dialog key={dialog} title={dialogs[dialog].title} submit={dialogs[dialog].submit} fields={dialogs[dialog].fields} onClose={() => setDialog(null)} onSubmit={(v) => submit(dialog, v)} />
-          ) : null}
-        </AnimatePresence>
-
-        <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[84px] z-[70] flex justify-center px-4 lg:bottom-6">
-          <AnimatePresence>
-            {toast ? (
-              <motion.p
-                key={toast.id}
-                initial={{ opacity: 0, y: 18, scale: 0.96 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 10, transition: { duration: 0.3, ease: E_IN } }}
-                transition={{ type: "spring", bounce: 0, duration: 0.45 }}
-                className="max-w-full rounded-full bg-[var(--fy-950)] px-[18px] py-3 text-sm font-medium text-[#f1f8f3] shadow-[0_16px_40px_-14px_rgb(13_58_35/0.6)]"
-              >
-                {toast.msg}
-              </motion.p>
-            ) : null}
-          </AnimatePresence>
-        </div>
+        {overlays}
       </div>
     </MotionConfig>
   );

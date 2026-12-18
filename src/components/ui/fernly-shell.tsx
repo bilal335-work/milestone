@@ -93,11 +93,11 @@ export function FernlySidebar({
       initial={{ opacity: 0, x: -24 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.6, ease: FERNLY_E_OUT }}
-      className={`fy-noscroll hidden h-full flex-none flex-col overflow-y-auto overflow-x-hidden overscroll-contain rounded-[26px] bg-muted pb-[18px] pt-[20px] transition-[width] duration-300 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] lg:flex ${
+      className={`hidden h-full flex-none flex-col overflow-hidden rounded-[26px] bg-muted pb-[16px] pt-[18px] transition-[width] duration-300 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] lg:flex ${
         collapsed ? "w-[78px]" : "w-[228px] xl:w-[252px]"
       }`}
     >
-      <div className={`flex items-center ${collapsed ? "justify-center px-2" : "justify-between gap-2 px-5"}`}>
+      <div className={`flex shrink-0 items-center ${collapsed ? "justify-center px-2" : "justify-between gap-2 px-4"}`}>
         {collapsed ? (
           <button
             type="button"
@@ -113,10 +113,12 @@ export function FernlySidebar({
           <>
             <Link
               href="/dashboard"
-              className="fy-focus flex min-w-0 items-center gap-2.5 rounded-xl text-foreground no-underline hover:text-foreground"
+              prefetch={true}
+              title={workspaceName}
+              className="fy-focus flex min-w-0 flex-1 items-center gap-2 rounded-xl text-foreground no-underline hover:text-foreground"
             >
-              <FernlyLogo className="h-9 w-9 flex-none text-[var(--fy-mark)]" />
-              <span className="truncate text-[20px] font-semibold tracking-[-0.03em]">
+              <FernlyLogo className="h-8 w-8 flex-none text-[var(--fy-mark)]" />
+              <span className="min-w-0 text-[15.5px] font-semibold leading-[1.15] tracking-[-0.025em]">
                 {workspaceName}
               </span>
             </Link>
@@ -126,15 +128,15 @@ export function FernlySidebar({
               aria-expanded={true}
               aria-label="Collapse sidebar"
               title="Collapse sidebar"
-              className="fy-focus grid h-9 w-9 flex-none place-items-center rounded-xl bg-card text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)] transition-colors hover:bg-[var(--fy-soft)] hover:text-foreground"
+              className="fy-focus grid h-8 w-8 flex-none place-items-center rounded-xl bg-card text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)] transition-colors hover:bg-[var(--fy-soft)] hover:text-foreground"
             >
-              <PanelLeftClose className="h-[18px] w-[18px]" strokeWidth={1.9} />
+              <PanelLeftClose className="h-[17px] w-[17px]" strokeWidth={1.9} />
             </button>
           </>
         )}
       </div>
 
-      <div className={`relative ${collapsed ? "mt-6" : "mt-7"}`}>
+      <div className={`fy-scroll relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain ${collapsed ? "mt-5" : "mt-5"}`}>
         <span
           ref={scope}
           aria-hidden="true"
@@ -180,6 +182,7 @@ export function FernlySidebar({
                         refs.current[`view:${n.id}`] = el;
                       }}
                       href={href}
+                      prefetch={true}
                       aria-current={on ? "page" : undefined}
                       title={collapsed ? n.label : undefined}
                       onClick={(e) => {
@@ -247,6 +250,7 @@ export function FernlySidebar({
                       refs.current[l.href] = el;
                     }}
                     href={l.href}
+                    prefetch={true}
                     aria-current={on ? "page" : undefined}
                     title={collapsed ? l.label : undefined}
                     className={`fy-focus-in relative flex w-full items-center no-underline transition-colors duration-200 ${
@@ -275,7 +279,7 @@ export function FernlySidebar({
       </div>
 
       {!collapsed ? (
-        <div className="fy-swirl mx-4 mt-auto rounded-[20px] px-4 pb-4 pt-[18px]">
+        <div className="fy-swirl mx-4 mt-3 shrink-0 rounded-[20px] px-4 pb-4 pt-[18px]">
           <span className="grid h-[26px] w-[26px] place-items-center rounded-full bg-[#eef6f1] text-[#071a10]">
             <Flag className="h-[14px] w-[14px]" strokeWidth={2} />
           </span>
@@ -295,6 +299,7 @@ export function FernlySidebar({
           </div>
           <Link
             href="/dashboard/tasks"
+            prefetch={true}
             onClick={(e) => {
               if (onGoView && activeView) {
                 e.preventDefault();
@@ -449,6 +454,7 @@ export function FernlyTabBar({
                     <li key={l.href}>
                       <Link
                         href={l.href}
+                        prefetch={true}
                         data-sheet-item
                         aria-current={on ? "page" : undefined}
                         onClick={() => setOpen(false)}
@@ -485,6 +491,7 @@ export function FernlyTabBar({
                       <li key={n.id}>
                         <Link
                           href={fernlyDashboardHref(n.id)}
+                          prefetch={true}
                           data-sheet-item
                           aria-current={on ? "page" : undefined}
                           onClick={(e) => {
@@ -539,6 +546,7 @@ export function FernlyTabBar({
               <li key={n.id}>
                 <Link
                   href={fernlyDashboardHref(n.id)}
+                  prefetch={true}
                   aria-current={on ? "page" : undefined}
                   onClick={(e) => {
                     if (onGoView && activeView) {
