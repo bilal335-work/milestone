@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Check, Copy, Link2 } from "lucide-react";
 
 // Invite links are stored only as hashes, so an old link cannot be shown
 // again. This creates a fresh link for the same person and revokes the old
@@ -65,15 +66,24 @@ export default function NewInviteLinkButton({
 
   if (url) {
     return (
-      <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+      <span className="inline-flex flex-wrap items-center gap-1.5">
         <input
           readOnly
           value={url}
           aria-label={`New invite link for ${email}`}
           onFocus={(event) => event.currentTarget.select()}
-          style={{ width: 180, fontSize: 12 }}
+          className="h-9 w-44 rounded-full border-[1.5px] border-border bg-muted px-3 font-mono text-[12px] text-foreground outline-none focus-visible:border-[var(--fy-600)]"
         />
-        <button type="button" className="secondary" onClick={copy}>
+        <button
+          type="button"
+          className="fy-chip fy-focus inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-semibold text-foreground"
+          onClick={copy}
+        >
+          {copied ? (
+            <Check className="h-3.5 w-3.5 text-[var(--fy-text)]" />
+          ) : (
+            <Copy className="h-3.5 w-3.5" />
+          )}
           {copied ? "Copied" : "Copy"}
         </button>
       </span>
@@ -81,17 +91,21 @@ export default function NewInviteLinkButton({
   }
 
   return (
-    <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+    <span className="inline-flex flex-wrap items-center gap-1.5">
       <button
         type="button"
-        className="secondary"
+        className="fy-chip fy-focus inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[12.5px] font-semibold text-foreground disabled:opacity-50"
         disabled={busy}
         onClick={create}
       >
+        <Link2 className="h-3.5 w-3.5" />
         {busy ? "Creating..." : "New link"}
       </button>
       {error ? (
-        <span role="alert" style={{ fontSize: 12 }}>
+        <span
+          role="alert"
+          className="rounded-lg bg-[var(--fy-rose-bg)] px-2 py-1 text-[12px] font-medium text-[var(--fy-rose)]"
+        >
           {error}
         </span>
       ) : null}

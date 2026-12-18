@@ -55,7 +55,6 @@ export default function ProgressButton({
     } else if (!busy && wasBusy) {
       const currentTransform = getComputedStyle(el).transform;
       animRef.current?.cancel();
-      // Reset base style so the element stays clear once finishAnim ends.
       el.style.opacity = "0";
       el.style.transform = "scaleX(0)";
 
@@ -90,7 +89,15 @@ export default function ProgressButton({
     };
   }, []);
 
-  const classes = ["btn-progress", className].filter(Boolean).join(" ");
+  const isSecondary = className?.includes("secondary") || className?.includes("fy-ghost");
+  const variant = isSecondary ? "fy-ghost" : "fy-primary";
+  const classes = [
+    "btn-progress fy-focus inline-flex h-10 items-center justify-center whitespace-nowrap rounded-full px-5 text-[14px] font-medium transition-[background-color,box-shadow,color,opacity] disabled:cursor-not-allowed disabled:opacity-50",
+    variant,
+    className,
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <button

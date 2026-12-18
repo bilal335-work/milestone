@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import ProgressButton from "./ProgressButton";
 
 export default function UpgradeButton() {
   const router = useRouter();
@@ -22,11 +23,22 @@ export default function UpgradeButton() {
   }
 
   return (
-    <div>
-      {error && <div className="error" role="alert">{error}</div>}
-      <button type="button" disabled={busy} onClick={upgrade}>
-        Upgrade to Pro (demo, no real charge)
-      </button>
+    <div className="flex flex-col items-start gap-2.5">
+      {error && (
+        <div
+          className="rounded-xl bg-[var(--fy-rose-bg)] px-3.5 py-2.5 text-[13.5px] font-medium text-[var(--fy-rose)]"
+          role="alert"
+        >
+          {error}
+        </div>
+      )}
+      <ProgressButton
+        type="button"
+        busy={busy}
+        onClick={upgrade}
+        label="Upgrade to Pro (demo, no real charge)"
+        busyLabel="Upgrading"
+      />
     </div>
   );
 }

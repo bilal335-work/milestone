@@ -6,6 +6,11 @@
  */
 import { useRouter } from "next/navigation";
 import {
+  FERNLY_STYLE,
+  fernlyDashboardHref,
+} from "./fernly-shared";
+import { FernlySidebar, FernlyTabBar } from "./fernly-shell";
+import {
   AnalyticsView,
   HelpView,
   TeamView,
@@ -156,6 +161,7 @@ export interface Stats {
 }
 
 export interface FernlyDashboardProps {
+  initialView?: View;
   accent?: string;
   workspaceName?: string;
   userName?: string;
@@ -241,23 +247,6 @@ const NAV_GROUPS: { id: string; label: string; items: NavItem[] }[] = [
   },
 ];
 const NAV: NavItem[] = NAV_GROUPS.flatMap((g) => g.items);
-
-interface PortalLink {
-  href: string;
-  label: string;
-  icon: LucideIcon;
-  teamOnly?: boolean;
-}
-
-const PORTAL_LINKS: PortalLink[] = [
-  { href: "/projects", label: "Projects", icon: Briefcase },
-  { href: "/clients", label: "Clients", icon: Users, teamOnly: true },
-  { href: "/approvals", label: "Approvals", icon: CheckCircle2 },
-  { href: "/invoices", label: "Invoices", icon: Receipt },
-  { href: "/billing", label: "Billing and plan", icon: CreditCard, teamOnly: true },
-  { href: "/team", label: "Team and invites", icon: UserPlus, teamOnly: true },
-  { href: "/activity", label: "Activity", icon: History },
-];
 
 const FULL: Record<FullView, { title: string; sub: string; points: string[] }> = {
   analytics: {
@@ -352,105 +341,6 @@ function moveTask(list: Task[], id: string, status: Status, before: string | nul
   if (at < 0) return [...rest, moved];
   return [...rest.slice(0, at), moved, ...rest.slice(at)];
 }
-
-/* ------------------------------------------------------------------ styles */
-
-const STYLE = `
-.fy-root{
-  --fy-950:color-mix(in srgb,var(--fy-a) 46%,#000);--fy-800:color-mix(in srgb,var(--fy-a) 76%,#000);
-  --fy-700:var(--fy-a);--fy-600:color-mix(in oklab,var(--fy-a) 86%,#fff);
-  --fy-400:color-mix(in oklab,var(--fy-a) 60%,#fff);--fy-100:color-mix(in oklab,var(--fy-a) 13%,#fff);
-  --background:#e9ebe9;--muted:#f5f6f5;--card:#fdfdfc;--card-foreground:#131a15;--foreground:#131a15;
-  --muted-foreground:#646d67;--border:#e3e7e4;--ring:var(--fy-600);
-  --fy-faint:#6c756f;--fy-hatch:#8d9a92;--fy-text:var(--fy-800);--fy-mark:var(--fy-700);--fy-strong:var(--fy-950);
-  --fy-line:var(--fy-950);--fy-soft:var(--fy-100);--fy-mark-bg:#cdeedb;
-  --fy-amber:#b06d0a;--fy-amber-bg:#fdf3e2;--fy-rose:#c23b3b;--fy-rose-bg:#fdeceb;
-  --fy-shadow:0 1px 2px rgb(19 26 21/.04),0 8px 24px -12px rgb(19 26 21/.10);
-  --fy-pop:0 0 0 1px var(--border),0 24px 60px -20px rgb(19 26 21/.35);
-  --fy-deep:color-mix(in srgb,var(--fy-950) 55%,#000);--fy-swirl:color-mix(in srgb,var(--fy-400) 22%,transparent);
-  font-family:"Plus Jakarta Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
-  font-size:15px;line-height:1.45;color:var(--foreground);background:var(--background);
-  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;color-scheme:light;
-}
-.fy-root.fy-dark{
-  --background:#0a0e0b;--muted:#111712;--card:#172019;--card-foreground:#e7eee9;--foreground:#e7eee9;
-  --muted-foreground:#9ba69f;--border:#243029;--fy-faint:#8d9891;--fy-hatch:#5f6d65;
-  --fy-text:var(--fy-400);--fy-mark:var(--fy-400);--fy-strong:color-mix(in oklab,var(--fy-400) 38%,#eef4f0);
-  --fy-line:color-mix(in oklab,var(--fy-400) 60%,transparent);--fy-soft:color-mix(in oklab,var(--fy-a) 24%,#172019);
-  --fy-mark-bg:color-mix(in oklab,var(--fy-a) 45%,transparent);
-  --fy-amber:#f0b45a;--fy-amber-bg:rgb(240 180 90/.12);--fy-rose:#f39191;--fy-rose-bg:rgb(243 145 145/.12);
-  --fy-shadow:0 1px 2px rgb(0 0 0/.3),0 14px 30px -16px rgb(0 0 0/.7);
-  --fy-pop:0 0 0 1px var(--border),0 24px 60px -20px rgb(0 0 0/.8);color-scheme:dark;
-}
-.fy-root *,.fy-root *::before,.fy-root *::after{box-sizing:border-box}
-.fy-focus:focus-visible{outline:none;box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--fy-600)}
-.fy-focus-in:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--fy-600)}
-.fy-scroll{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--fy-hatch) 55%,transparent) transparent}
-.fy-noscroll{scrollbar-width:none}.fy-noscroll::-webkit-scrollbar{display:none}
-.fy-primary{color:#f2f8f4;background:linear-gradient(180deg,var(--fy-700),var(--fy-950))}
-.fy-primary:hover{background:linear-gradient(180deg,var(--fy-600),var(--fy-800))}
-.fy-ghost{color:var(--foreground);background:var(--card);box-shadow:inset 0 0 0 1.5px var(--fy-line)}
-.fy-ghost:hover{background:var(--fy-soft)}
-.fy-chip{box-shadow:inset 0 0 0 1.5px var(--fy-line)}.fy-chip:hover{background:var(--fy-soft)}
-.fy-hero{color:#f1f8f3;background:linear-gradient(135deg,var(--fy-800) 0%,var(--fy-950) 100%);box-shadow:0 14px 30px -16px color-mix(in srgb,var(--fy-950) 70%,transparent)}
-.fy-hero::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(90% 80% at 100% 100%,color-mix(in srgb,var(--fy-400) 28%,transparent),transparent 60%)}
-.fy-stat-title,.fy-stat-num,.fy-stat-note{transform-origin:left center;will-change:transform;transition:transform 450ms ease-in-out}
-.fy-stat-btn{will-change:transform;transition:transform 450ms ease-in-out,background-color 300ms ease-in-out,color 300ms ease-in-out}
-.fy-stat-card:hover .fy-stat-title{transform:scale(1.04)}
-.fy-stat-card:hover .fy-stat-num{transform:scale(1.07)}
-.fy-stat-card:hover .fy-stat-note{transform:scale(1.03)}
-.fy-stat-card:hover .fy-stat-btn{transform:scale(1.1) rotate(45deg)}
-.fy-swirl{position:relative;isolation:isolate;overflow:hidden;color:#eef6f1;background:var(--fy-deep)}
-.fy-swirl::before{content:"";position:absolute;inset:-40%;z-index:-1;background:
-  repeating-radial-gradient(circle at 78% 70%,transparent 0 14px,var(--fy-swirl) 15px 16px),
-  radial-gradient(70% 60% at 85% 85%,var(--fy-700),transparent 70%),
-  radial-gradient(60% 50% at 10% 0%,var(--fy-950),transparent 70%)}
-.fy-hatch{background:color-mix(in srgb,var(--fy-700) 14%,var(--muted));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--fy-700) 26%,transparent)}
-.fy-sw-hatch{background:color-mix(in srgb,var(--fy-700) 18%,var(--muted));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--fy-700) 32%,transparent)}
-.fy-stem::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:10px;transform:translateX(-50%);background:var(--fy-hatch)}
-.fy-grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));
-  grid-template-areas:"s1 s2" "s3 s4" "an an" "re re" "pr pr" "tm tm" "pg pg" "tr tr"}
-.fy-side{display:contents}
-@media (min-width:768px){.fy-grid{gap:16px;grid-template-areas:"s1 s2" "s3 s4" "an an" "re pr" "tm tm" "pg tr"}}
-@media (min-width:1280px){
-  .fy-grid{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto minmax(0,0.92fr) minmax(0,1.08fr);gap:12px;grid-template-areas:
-    "s1 s1 s1 s2 s2 s2 s3 s3 s3 s4 s4 s4" "an an an an an an re re re sd sd sd" "tm tm tm tm tm pg pg pg pg sd sd sd"}
-  .fy-grid{flex:1;min-height:0}
-  .fy-side{display:flex;flex-direction:column;gap:12px;grid-area:sd;min-width:0;min-height:0}
-  .fy-side>.fy-grow{flex:1;min-height:0}
-}
-.fy-kanban{display:grid;gap:14px;grid-template-columns:repeat(4,84%);align-items:start;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
-.fy-kanban>*{scroll-snap-align:start}
-@media (min-width:768px){.fy-kanban{gap:16px;grid-template-columns:repeat(4,minmax(204px,1fr))}}
-.fy-cal{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);grid-template-areas:"month" "agenda" "next"}
-@media (min-width:768px){.fy-cal{gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"month month" "agenda next"}}
-@media (min-width:1280px){.fy-cal{grid-template-columns:minmax(0,2fr) minmax(280px,1fr);grid-template-rows:auto 1fr;grid-template-areas:"month agenda" "month next";flex:1}}
-.fy-pico{position:relative;flex:none;width:28px;height:28px;border-radius:8px}
-.fy-pico-api{border-radius:4px;background:repeating-linear-gradient(-60deg,transparent 0 4px,#3b5bdb 4px 7px,transparent 7px 9px)}
-.fy-pico-flow{border-radius:50%;background:conic-gradient(#1f9e8f 0 33%,#0b5f6b 0 66%,#6bd1c2 0)}
-.fy-pico-dash{background:linear-gradient(#f08c3c,#f08c3c) 50% 0/6px 11px no-repeat,linear-gradient(#4ab6e8,#4ab6e8) 50% 100%/6px 11px no-repeat,linear-gradient(#e64980,#e64980) 0 50%/11px 6px no-repeat,linear-gradient(#40c057,#40c057) 100% 50%/11px 6px no-repeat}
-.fy-pico-speed{border-radius:50%;background:conic-gradient(from 200deg,#f59f00 0 50%,#fd7e14 0 75%,transparent 0)}
-.fy-pico-qa{background:radial-gradient(circle at 50% 30%,#e8590c 0 6px,transparent 6.5px),radial-gradient(circle at 28% 70%,#6741d9 0 6px,transparent 6.5px),radial-gradient(circle at 72% 70%,#364fc7 0 6px,transparent 6.5px)}
-.fy-pico-new{border-radius:50%;background:radial-gradient(circle,var(--fy-400) 0 5px,transparent 5.5px),var(--fy-soft)}
-.fy-tag-design{color:#a6457a;background:#fbe9f2}.fy-tag-backend{color:#2f55c9;background:#e8eefd}
-.fy-tag-frontend{color:var(--fy-text);background:var(--fy-soft)}.fy-tag-qa{color:#7a4bc9;background:#f0e9fc}
-.fy-tag-marketing{color:#a5620a;background:#fdf3e2}
-.fy-dark .fy-tag-design{color:#f39cc8;background:rgb(243 156 200/.13)}.fy-dark .fy-tag-backend{color:#9db3ff;background:rgb(157 179 255/.13)}
-.fy-dark .fy-tag-qa{color:#c7a9ff;background:rgb(199 169 255/.13)}.fy-dark .fy-tag-marketing{color:#f0b45a;background:rgb(240 180 90/.13)}
-.fy-k-meeting{--c:var(--fy-600)}.fy-k-team{--c:#3b5bdb}.fy-k-review{--c:#b06d0a}.fy-k-deadline{--c:#c23b3b}.fy-k-social{--c:#7a4bc9}
-.fy-dark .fy-k-meeting{--c:var(--fy-400)}.fy-dark .fy-k-team{--c:#9db3ff}.fy-dark .fy-k-review{--c:#f0b45a}.fy-dark .fy-k-deadline{--c:#f39191}.fy-dark .fy-k-social{--c:#c7a9ff}
-.fy-evt{color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent)}
-.fy-agenda{box-shadow:inset 4px 0 0 var(--c)}
-.fy-root mark{background:var(--fy-mark-bg);color:inherit;border-radius:3px}
-.fy-root input[type=date]::-webkit-calendar-picker-indicator{opacity:.6;cursor:pointer}
-.fy-locked{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
-@media (min-width:768px){.fy-locked{gap:16px}}
-@media (min-width:1280px){.fy-locked{grid-template-columns:minmax(300px,1fr) minmax(0,2fr);flex:1}}
-.fy-set{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);align-items:start}
-@media (min-width:768px){.fy-set{gap:16px;grid-template-columns:220px minmax(0,1fr)}}
-@media (min-width:1280px){.fy-set{grid-template-columns:260px minmax(0,1fr);max-width:1080px}}
-.fy-heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,minmax(0,1fr));grid-template-columns:repeat(20,minmax(0,1fr));gap:3px}
-`;
 
 /* ---------------------------------------------------------------- variants */
 
@@ -2514,393 +2404,6 @@ function LockedView({ id }: { id: FullView }) {
 
 /* -------------------------------------------------------------------- shell */
 
-function Sidebar({
-  view,
-  onGo,
-  workspaceName,
-  openCount,
-  sprintPct,
-  collapsed,
-  onToggle,
-  canManage,
-}: {
-  view: View;
-  onGo: (v: View) => void;
-  workspaceName: string;
-  openCount: number;
-  sprintPct: number;
-  collapsed: boolean;
-  onToggle: () => void;
-  canManage: boolean;
-}) {
-  const reduce = useReducedMotion();
-  const [scope, run] = useAnimate<HTMLSpanElement>();
-  const refs = useRef<Partial<Record<View, HTMLButtonElement | null>>>({});
-  const lastY = useRef<number | null>(null);
-
-  useLayoutEffect(() => {
-    const place = () => {
-      const el = refs.current[view];
-      const rail = scope.current;
-      if (!el || !rail) return;
-      const y = el.offsetTop + (el.offsetHeight - 36) / 2;
-      if (lastY.current === null || reduce) {
-        run(rail, { y, opacity: 1 }, { duration: 0 });
-        if (lastY.current === null && !reduce) run(rail, { scaleY: [0, 1] }, { duration: 0.6, delay: 0.45, ease: E_OUT });
-      } else {
-        run(rail, { y }, { duration: 0.4, ease: E_INOUT });
-      }
-      lastY.current = y;
-    };
-    place();
-    const timer = window.setTimeout(place, 320);
-    return () => window.clearTimeout(timer);
-  }, [view, collapsed, reduce, run, scope]);
-
-  return (
-    <motion.aside
-      aria-label="Primary"
-      initial={{ opacity: 0, x: -24 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.6, ease: E_OUT }}
-      className={`fy-noscroll hidden h-full flex-none flex-col overflow-y-auto overflow-x-hidden overscroll-contain rounded-[26px] bg-muted pb-[18px] pt-[20px] transition-[width] duration-300 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] lg:flex ${
-        collapsed ? "w-[78px]" : "w-[228px] xl:w-[252px]"
-      }`}
-    >
-      <div className={`flex items-center ${collapsed ? "justify-center px-2" : "justify-between gap-2 px-5"}`}>
-        {collapsed ? (
-          <button
-            type="button"
-            onClick={onToggle}
-            aria-expanded={false}
-            aria-label="Expand sidebar"
-            title="Expand sidebar"
-            className="fy-focus grid h-11 w-11 place-items-center rounded-2xl transition-colors hover:bg-[var(--fy-soft)]"
-          >
-            <Logo className="h-9 w-9 text-[var(--fy-mark)]" />
-          </button>
-        ) : (
-          <>
-            <div className="flex min-w-0 items-center gap-2.5">
-              <Logo className="h-9 w-9 flex-none text-[var(--fy-mark)]" />
-              <span className="truncate text-[20px] font-semibold tracking-[-0.03em]">{workspaceName}</span>
-            </div>
-            <button
-              type="button"
-              onClick={onToggle}
-              aria-expanded={true}
-              aria-label="Collapse sidebar"
-              title="Collapse sidebar"
-              className="fy-focus grid h-9 w-9 flex-none place-items-center rounded-xl bg-card text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)] transition-colors hover:bg-[var(--fy-soft)] hover:text-foreground"
-            >
-              <PanelLeftClose className="h-[18px] w-[18px]" strokeWidth={1.9} />
-            </button>
-          </>
-        )}
-      </div>
-
-      <div className={`relative ${collapsed ? "mt-6" : "mt-7"}`}>
-        <span ref={scope} aria-hidden="true" className="pointer-events-none absolute left-0 top-0 z-[1] h-9 w-[4px] origin-center rounded-r-md bg-[var(--fy-700)] opacity-0" />
-        {NAV_GROUPS.map((g, gi) => (
-          <nav key={g.id} aria-labelledby={`fy-nav-${g.id}`} className={gi ? (collapsed ? "mt-3" : "mt-5") : ""}>
-            {!collapsed ? (
-              <p id={`fy-nav-${g.id}`} className="px-6 pb-2.5 text-xs font-medium uppercase tracking-[0.06em] text-[var(--fy-faint)]">
-                {g.label}
-              </p>
-            ) : (
-              <span id={`fy-nav-${g.id}`} className="sr-only">
-                {g.label}
-              </span>
-            )}
-            <ul className={collapsed ? "grid gap-1" : ""}>
-              {g.items.map((n) => {
-                const on = n.id === view;
-                const Icon = n.icon;
-                return (
-                  <li key={n.id}>
-                    <button
-                      ref={(el) => {
-                        refs.current[n.id] = el;
-                      }}
-                      type="button"
-                      aria-current={on ? "page" : undefined}
-                      title={collapsed ? n.label : undefined}
-                      onClick={() => onGo(n.id)}
-                      className={`fy-focus-in relative flex w-full items-center transition-colors duration-200 ${
-                        collapsed
-                          ? "h-11 justify-center px-0"
-                          : "gap-3.5 px-6 py-2.5 text-left text-base"
-                      } ${on ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground"}`}
-                    >
-                      <Icon className={`h-[21px] w-[21px] flex-none transition-colors ${on ? "text-[var(--fy-mark)]" : ""}`} strokeWidth={1.7} />
-                      {!collapsed ? (
-                        <>
-                          <span className="truncate">{n.label}</span>
-                          {n.id === "tasks" ? (
-                            <motion.span key={openCount} initial={{ scale: 0.6 }} animate={{ scale: 1 }} transition={{ type: "spring", bounce: 0, duration: 0.45 }} className="ml-auto rounded-md bg-[var(--fy-950)] px-[7px] py-0.5 text-[10.5px] font-semibold text-[#f0f7f2]">
-                              {openCount}
-                            </motion.span>
-                          ) : null}
-                          {n.full ? (
-                            <>
-                              <Lock aria-hidden="true" className="ml-auto h-3.5 w-3.5 flex-none text-[var(--fy-faint)] opacity-70" strokeWidth={2} />
-                              <span className="sr-only">, full template page</span>
-                            </>
-                          ) : null}
-                        </>
-                      ) : null}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-        ))}
-      </div>
-
-      <nav aria-label="Client portal" className={collapsed ? "mt-3" : "mt-5"}>
-        {!collapsed ? (
-          <p className="px-6 pb-2.5 text-xs font-medium uppercase tracking-[0.06em] text-[var(--fy-faint)]">
-            Client portal
-          </p>
-        ) : null}
-        <ul className={collapsed ? "grid gap-1" : ""}>
-          {PORTAL_LINKS.filter((l) => canManage || !l.teamOnly).map((l) => {
-            const Icon = l.icon;
-            return (
-              <li key={l.href}>
-                <a
-                  href={l.href}
-                  title={collapsed ? l.label : undefined}
-                  className={`fy-focus-in flex w-full items-center text-muted-foreground no-underline transition-colors duration-200 hover:text-foreground ${
-                    collapsed ? "h-11 justify-center px-0" : "gap-3.5 px-6 py-2.5 text-left text-base"
-                  }`}
-                >
-                  <Icon className="h-[21px] w-[21px] flex-none" strokeWidth={1.7} />
-                  {!collapsed ? <span className="truncate">{l.label}</span> : null}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-
-      {!collapsed ? (
-        <div className="fy-swirl mx-4 mt-auto rounded-[20px] px-4 pb-4 pt-[18px]">
-          <span className="grid h-[26px] w-[26px] place-items-center rounded-full bg-[#eef6f1] text-[#071a10]">
-            <Flag className="h-[14px] w-[14px]" strokeWidth={2} />
-          </span>
-          <p className="mt-3 max-w-[9em] text-[18px] leading-[1.15] tracking-[-0.02em]">Workspace progress</p>
-          <p className="mt-1.5 text-xs text-[#b9d4c3]">
-            {openCount} open tasks · {sprintPct}% shipped
-          </p>
-          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[rgb(238_246_241/0.18)]">
-            <motion.div className="h-full origin-left rounded-full bg-[#eef6f1]" initial={{ scaleX: 0 }} animate={{ scaleX: sprintPct / 100 }} transition={{ duration: 1, ease: E_OUT, delay: 0.6 }} />
-          </div>
-          <button type="button" onClick={() => onGo("tasks")} className="mt-4 block w-full rounded-full bg-[var(--fy-800)] p-2.5 text-center text-[13.5px] font-semibold text-inherit transition-colors hover:bg-[var(--fy-700)] focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_#eef6f1]">
-            Open board
-          </button>
-        </div>
-      ) : null}
-    </motion.aside>
-  );
-}
-
-const PHONE_IDS: View[] = ["dashboard", "tasks", "calendar"];
-const PHONE_MAIN = NAV.filter((n) => PHONE_IDS.includes(n.id));
-const PHONE_MORE = NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((n) => !PHONE_IDS.includes(n.id)) })).filter((g) => g.items.length > 0);
-
-function TabBar({ view, onGo, openCount, canManage }: { view: View; onGo: (v: View) => void; openCount: number; canManage: boolean }) {
-  const [open, setOpen] = useState(false);
-  const moreRef = useRef<HTMLButtonElement | null>(null);
-  const sheetRef = useRef<HTMLDivElement | null>(null);
-  const sheetId = useId();
-  const moreOn = !PHONE_IDS.includes(view);
-  const moreLabel = NAV.find((n) => n.id === view)?.label;
-
-  useEffect(() => {
-    if (!open) return;
-    sheetRef.current?.querySelector<HTMLElement>("[data-sheet-item]")?.focus();
-    const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-        moreRef.current?.focus();
-      }
-      if (e.key === "Tab" && sheetRef.current) {
-        const els = [...sheetRef.current.querySelectorAll<HTMLElement>("button, a[href]")];
-        const first = els[0];
-        const last = els[els.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    };
-    const mq = window.matchMedia("(min-width: 1024px)");
-    const wide = () => {
-      if (mq.matches) setOpen(false);
-    };
-    document.addEventListener("keydown", key);
-    mq.addEventListener("change", wide);
-    return () => {
-      document.removeEventListener("keydown", key);
-      mq.removeEventListener("change", wide);
-    };
-  }, [open]);
-
-  const close = () => {
-    setOpen(false);
-    moreRef.current?.focus();
-  };
-
-  const cell = (on: boolean) =>
-    `fy-focus-in relative flex h-14 w-full flex-col items-center justify-center gap-1 rounded-full text-[11.5px] font-semibold leading-none transition-colors sm:text-[12.5px] ${on ? "text-[#f2f8f4]" : "text-muted-foreground hover:text-foreground"}`;
-  const pill = <motion.span layoutId="fy-tab-pill" className="fy-primary absolute inset-0 rounded-full" transition={{ type: "spring", bounce: 0, duration: 0.45 }} />;
-
-  return (
-    <div className="lg:hidden">
-      <AnimatePresence>
-        {open ? (
-          <motion.button
-            key="scrim"
-            type="button"
-            tabIndex={-1}
-            aria-label="Close more pages"
-            onClick={close}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[39] cursor-default bg-[rgb(13_24_17/0.32)] backdrop-blur-[2px]"
-          />
-        ) : null}
-      </AnimatePresence>
-      <AnimatePresence>
-        {open ? (
-          <motion.div
-            key="sheet"
-            ref={sheetRef}
-            id={sheetId}
-            role="dialog"
-            aria-modal="true"
-            aria-label="More pages"
-            initial={{ opacity: 0, y: 16, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.98, transition: { duration: 0.16 } }}
-            transition={{ type: "spring", bounce: 0, duration: 0.45 }}
-            className="fixed inset-x-4 bottom-[calc(92px+env(safe-area-inset-bottom))] z-[41] mx-auto max-w-[360px] origin-bottom-right rounded-[22px] bg-card p-2.5 shadow-[var(--fy-pop)]"
-          >
-            <div className="flex items-center justify-between px-2.5 pb-1 pt-1">
-              <p className="text-[15px] font-semibold">More</p>
-              <button type="button" onClick={close} aria-label="Close" className="fy-focus grid h-9 w-9 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground">
-                <X className="h-[18px] w-[18px]" />
-              </button>
-            </div>
-            <nav aria-label="Client portal" className="mt-1">
-              <p className="px-3 pb-1.5 pt-2 text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--fy-faint)]">
-                Client portal
-              </p>
-              <ul className="grid gap-0.5">
-                {PORTAL_LINKS.filter((l) => canManage || !l.teamOnly).map((l) => {
-                  const Icon = l.icon;
-                  return (
-                    <li key={l.href}>
-                      <a
-                        href={l.href}
-                        data-sheet-item
-                        className="fy-focus-in flex h-12 w-full items-center gap-3 rounded-[14px] px-3 text-left text-[15px] text-muted-foreground no-underline transition-colors hover:bg-muted hover:text-foreground"
-                      >
-                        <Icon className="h-5 w-5 flex-none" strokeWidth={1.8} />
-                        {l.label}
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            </nav>
-            {PHONE_MORE.map((g) => (
-              <nav key={g.id} aria-labelledby={`fy-more-${g.id}`} className="mt-1">
-                <p id={`fy-more-${g.id}`} className="px-3 pb-1.5 pt-2 text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--fy-faint)]">
-                  {g.label}
-                </p>
-                <ul className="grid gap-0.5">
-                  {g.items.map((n) => {
-                    const on = n.id === view;
-                    const Icon = n.icon;
-                    return (
-                      <li key={n.id}>
-                        <button
-                          type="button"
-                          data-sheet-item
-                          aria-current={on ? "page" : undefined}
-                          onClick={() => {
-                            onGo(n.id);
-                            close();
-                          }}
-                          className={`fy-focus-in flex h-12 w-full items-center gap-3 rounded-[14px] px-3 text-left text-[15px] transition-colors ${on ? "bg-[var(--fy-soft)] font-semibold text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
-                        >
-                          <Icon className={`h-5 w-5 flex-none ${on ? "text-[var(--fy-mark)]" : ""}`} strokeWidth={1.8} />
-                          {n.label}
-                          {n.full ? (
-                            <>
-                              <Lock aria-hidden="true" className="ml-auto h-3.5 w-3.5 flex-none text-[var(--fy-faint)] opacity-70" strokeWidth={2} />
-                              <span className="sr-only">, full template page</span>
-                            </>
-                          ) : null}
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </nav>
-            ))}
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
-      <nav aria-label="Primary" className="fixed inset-x-0 bottom-3 z-40 flex justify-center px-4 pb-[env(safe-area-inset-bottom)]">
-        <ul className="grid w-full max-w-[360px] grid-cols-4 gap-1 rounded-full bg-card p-1.5 shadow-[0_0_0_1px_var(--border),0_18px_40px_-14px_rgb(19_26_21/0.35)]">
-          {PHONE_MAIN.map((n) => {
-            const on = n.id === view;
-            const Icon = n.icon;
-            return (
-              <li key={n.id}>
-                <button type="button" aria-current={on ? "page" : undefined} onClick={() => onGo(n.id)} className={cell(on)}>
-                  {on ? pill : null}
-                  <span className="relative">
-                    <Icon className="h-5 w-5" strokeWidth={1.8} />
-                    {n.id === "tasks" ? (
-                      <span className="absolute -right-3.5 -top-1.5 rounded-md bg-[var(--fy-950)] px-1 text-[9.5px] leading-[14px] text-[#f0f7f2] shadow-[0_0_0_2px_var(--card)]">{openCount}</span>
-                    ) : null}
-                  </span>
-                  <span className="relative">{n.label}</span>
-                </button>
-              </li>
-            );
-          })}
-          <li>
-            <button
-              ref={moreRef}
-              type="button"
-              aria-haspopup="dialog"
-              aria-expanded={open}
-              aria-controls={open ? sheetId : undefined}
-              onClick={() => setOpen((o) => !o)}
-              className={cell(moreOn)}
-            >
-              {moreOn ? pill : null}
-              <Ellipsis className="relative h-5 w-5" strokeWidth={1.8} />
-              <span className="relative">More</span>
-              {moreOn && moreLabel ? <span className="sr-only">, showing {moreLabel}</span> : null}
-            </button>
-          </li>
-        </ul>
-      </nav>
-    </div>
-  );
-}
-
 function Tray({ notes, people, onRead, onOpen, onClose, bellRef }: { notes: Notice[]; people: Person[]; onRead: () => void; onOpen: (n: Notice) => void; onClose: () => void; bellRef: RefObject<HTMLButtonElement | null> }) {
   const ref = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
@@ -2970,6 +2473,7 @@ function Tray({ notes, people, onRead, onOpen, onClose, bellRef }: { notes: Noti
 
 export default function FernlyDashboard(props: FernlyDashboardProps) {
   const {
+    initialView = "dashboard",
     accent: accentProp = "#1d7347",
     workspaceName = "Milestone",
     userName = "Workspace owner",
@@ -3049,7 +2553,7 @@ export default function FernlyDashboard(props: FernlyDashboardProps) {
   const [notifications, setNotifications] = useState<boolean[]>(notificationsProp);
   const me = profile.name;
   const [today] = useState(noon);
-  const [view, setView] = useState<View>("dashboard");
+  const view: View = initialView;
   const [query, setQuery] = useState("");
   const [tasks, setTasks] = useState<Task[]>(initialTasks);
   const [projects, setProjects] = useState<Project[]>(initialProjects);
@@ -3130,7 +2634,7 @@ export default function FernlyDashboard(props: FernlyDashboardProps) {
   const go = (v: View) => {
     setTray(false);
     if (v === view) return;
-    setView(v);
+    router.push(fernlyDashboardHref(v));
     boardRef.current?.scrollTo({ top: 0 });
     if (typeof window !== "undefined" && window.matchMedia("(max-width: 1023px)").matches) window.scrollTo({ top: 0 });
   };
@@ -3463,11 +2967,11 @@ export default function FernlyDashboard(props: FernlyDashboardProps) {
   return (
     <MotionConfig reducedMotion="never">
       <div className={`fy-root ${dark ? "fy-dark" : ""} w-full ${className}`} style={rootStyle}>
-        <style>{STYLE}</style>
+        <style>{FERNLY_STYLE}</style>
         <div className="flex min-h-[100dvh] w-full gap-[14px] p-2.5 sm:p-[14px] lg:h-[100dvh] lg:min-h-0 lg:overflow-hidden">
-          <Sidebar
-            view={view}
-            onGo={go}
+          <FernlySidebar
+            activeView={view}
+            onGoView={go}
             workspaceName={workspaceName}
             openCount={openCount}
             sprintPct={sprintPct}
@@ -3639,7 +3143,7 @@ export default function FernlyDashboard(props: FernlyDashboardProps) {
           </div>
         </div>
 
-        <TabBar view={view} onGo={go} openCount={openCount} canManage={canManage} />
+        <FernlyTabBar activeView={view} onGoView={go} openCount={openCount} canManage={canManage} />
 
         <AnimatePresence>
           {dialog ? (

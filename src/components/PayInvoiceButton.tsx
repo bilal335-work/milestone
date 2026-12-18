@@ -23,8 +23,15 @@ export default function PayInvoiceButton({ invoiceId }: { invoiceId: string }) {
   }
 
   return (
-    <div>
-      {error && <div className="error" role="alert">{error}</div>}
+    <div className="flex flex-col items-start gap-2 sm:items-end">
+      {error && (
+        <div
+          className="rounded-xl bg-[var(--fy-rose-bg)] px-3.5 py-2 text-[13px] font-medium text-[var(--fy-rose)]"
+          role="alert"
+        >
+          {error}
+        </div>
+      )}
       <ProgressButton
         type="button"
         busy={busy}

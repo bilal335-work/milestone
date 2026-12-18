@@ -43,14 +43,21 @@ export default function DeliverableActions({
   }
 
   return (
-    <div>
-      {error && <div className="error" role="alert">{error}</div>}
-      <div className="actions">
+    <div className="flex flex-col gap-2">
+      {error && (
+        <div
+          className="rounded-xl bg-[var(--fy-rose-bg)] px-3.5 py-2.5 text-[13.5px] font-medium text-[var(--fy-rose)]"
+          role="alert"
+        >
+          {error}
+        </div>
+      )}
+      <div className="flex flex-wrap items-center gap-2.5">
         {transitions.map((t) => (
           <ProgressButton
             key={t.to}
             type="button"
-            className={t.to === "changes_requested" ? "secondary" : undefined}
+            className={t.to === "changes_requested" ? "fy-ghost" : undefined}
             busy={busyTo === t.to}
             disabled={busy}
             label={t.label}

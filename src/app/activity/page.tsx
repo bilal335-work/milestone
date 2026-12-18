@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import Shell from "@/components/Shell";
 import ActivityFeed from "@/components/ActivityFeed";
+import { PortalStatusChip } from "@/components/PortalUI";
+import { FernlyPageHeader } from "@/components/ui/fernly-shared";
 import { currentUser } from "@/lib/auth";
 import { getUserSettings, visibleActivity } from "@/lib/store";
 
@@ -16,15 +18,12 @@ export default async function ActivityPage() {
 
   return (
     <Shell user={user}>
-      <div className="page-head">
-        <div>
-          <h1>Activity</h1>
-          <p className="sub">
-            Approvals, payments, comments and changes, newest first. This list
-            refreshes itself every few seconds.
-          </p>
-        </div>
-      </div>
+      <FernlyPageHeader
+        title="Activity"
+        sub="Approvals, payments, comments and changes, newest first. This list refreshes itself every few seconds."
+      >
+        <PortalStatusChip tone="success">Live polling · 5s</PortalStatusChip>
+      </FernlyPageHeader>
       <ActivityFeed initial={initial} timezone={settings.timezone} />
     </Shell>
   );
