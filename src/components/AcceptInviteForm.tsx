@@ -20,11 +20,18 @@ export default function AcceptInviteForm({
     event.preventDefault();
     setBusy(true);
     setError("");
-    const res = await fetch("/api/invites/accept", {
+    let res: Response;
+    try {
+      res = await fetch("/api/invites/accept", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ token, name, password }),
-    });
+        body: JSON.stringify({ token, name, password }),
+      });
+    } catch {
+      setBusy(false);
+      setError("Network problem. Check your connection and try again.");
+      return;
+    }
     const data = await res.json().catch(() => ({}));
     setBusy(false);
     if (!res.ok) {

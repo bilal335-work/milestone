@@ -702,6 +702,9 @@ export async function payInvoiceDemo(
   if (invoice.status === "paid") {
     return { ok: false, status: 400, error: "This invoice is already paid." };
   }
+  if (invoice.status === "void") {
+    return { ok: false, status: 400, error: "This invoice was voided and can't be paid." };
+  }
 
   const paid = await prisma.$transaction(async (tx) => {
     const next = await tx.invoice.update({

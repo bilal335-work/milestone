@@ -123,14 +123,14 @@ export default function AuthSheet({
       <footer className="relative z-10 px-6 pb-6 pt-2 text-center text-[12px] text-[#7a877f]">
         By continuing to Milestone, you agree to our{" "}
         <Link
-          href="/#security"
+          href="/terms"
           className="text-[#526158] underline decoration-[#cbd6cf] underline-offset-2 hover:text-[#131a15]"
         >
           Terms of Service
         </Link>{" "}
         and{" "}
         <Link
-          href="/#security"
+          href="/privacy"
           className="text-[#526158] underline decoration-[#cbd6cf] underline-offset-2 hover:text-[#131a15]"
         >
           Privacy Policy

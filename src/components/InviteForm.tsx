@@ -26,16 +26,24 @@ export default function InviteForm({
     setBusy(true);
     setError("");
     setCopied(false);
+    setInviteUrl("");
 
-    const res = await fetch("/api/invites", {
+    let res: Response;
+    try {
+      res = await fetch("/api/invites", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         email: email.trim(),
         role,
-        clientId: role === "client" ? clientId : undefined,
-      }),
-    });
+          clientId: role === "client" ? clientId : undefined,
+        }),
+      });
+    } catch {
+      setBusy(false);
+      setError("Network problem. Check your connection and try again.");
+      return;
+    }
     const data = await res.json().catch(() => ({}));
     setBusy(false);
 

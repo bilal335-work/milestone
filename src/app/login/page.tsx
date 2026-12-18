@@ -38,11 +38,18 @@ export default function LoginPage() {
   async function login(loginEmail: string, loginPassword: string) {
     setBusy(true);
     setError("");
-    const res = await fetch("/api/auth/login", {
+    let res: Response;
+    try {
+      res = await fetch("/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: loginEmail, password: loginPassword }),
-    });
+        body: JSON.stringify({ email: loginEmail, password: loginPassword }),
+      });
+    } catch {
+      setBusy(false);
+      setError("Network problem. Check your connection and try again.");
+      return;
+    }
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       setBusy(false);

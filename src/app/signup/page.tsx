@@ -19,7 +19,9 @@ export default function SignupPage() {
     event.preventDefault();
     setBusy(true);
     setError("");
-    const res = await fetch("/api/auth/signup", {
+    let res: Response;
+    try {
+      res = await fetch("/api/auth/signup", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -27,8 +29,13 @@ export default function SignupPage() {
         organisationName: organisationName.trim(),
         email: email.trim(),
         password,
-      }),
-    });
+        }),
+      });
+    } catch {
+      setBusy(false);
+      setError("Network problem. Check your connection and try again.");
+      return;
+    }
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       setBusy(false);
