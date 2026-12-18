@@ -15,7 +15,7 @@ import {
 import { CheckIcon, LockIcon, UnlockIcon } from "@/components/Icons";
 import { currentUser } from "@/lib/auth";
 import { allowedTransitions, canDownload, formatMoney, isTeam } from "@/lib/domain";
-import { getProjectDetail } from "@/lib/store";
+import { getProjectDetail, getUserSettings } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +36,10 @@ export default async function ProjectPage({
   const user = await currentUser();
   if (!user) redirect("/login");
   const { id } = await params;
-  const detail = await getProjectDetail(user, id);
+  const [detail, settings] = await Promise.all([
+    getProjectDetail(user, id),
+    getUserSettings(user),
+  ]);
   if (!detail) notFound();
 
   const { project, client, milestones, deliverables, comments, invoices } =
@@ -152,7 +155,9 @@ export default async function ProjectPage({
                             <td className="mono">{f.fileName}</td>
                             <td className="mono">v{f.version}</td>
                             <td className="mono num-right">
-                              {Math.round(f.sizeKb / 102.4) / 10} MB
+                              {f.sizeKb < 1024
+                                ? `${f.sizeKb} KB`
+                                : `${Math.round(f.sizeKb / 102.4) / 10} MB`}
                             </td>
                             <td>
                               {downloadable ? (
@@ -236,7 +241,9 @@ export default async function ProjectPage({
                 <div className="comment-head">
                   <span className="who">{c.authorName}</span>
                   <span className="when">
-                    {new Date(c.createdAt).toLocaleString("en-GB")}
+                    {new Date(c.createdAt).toLocaleString("en-GB", {
+                          timeZone: settings.timezone,
+                        })}
                   </span>
                 </div>
                 <p>{c.body}</p>

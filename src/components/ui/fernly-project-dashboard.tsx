@@ -3215,8 +3215,9 @@ export default function FernlyDashboard(props: FernlyDashboardProps) {
     });
     if (!result.ok) {
       say(result.error ?? "Task move didn't save");
-      router.refresh();
     }
+    // Refresh server data so Analytics and KPIs count the move right away.
+    router.refresh();
   };
 
   const saveProfile = async (next: Profile): Promise<string | null> => {

@@ -38,8 +38,25 @@ function startOfDay(date: Date): Date {
 }
 
 function dayOffsetFromToday(isoDate: string, today: Date): number {
-  const target = new Date(`${isoDate}T12:00:00`);
+  const target = new Date(`${isoDate}T12:00:00Z`);
   return Math.round((target.getTime() - today.getTime()) / DAY_MS);
+}
+
+// "Today" in the user's own timezone, as a UTC-noon anchor date. The server
+// runs in UTC, so using its calendar day shifts due dates by one for users
+// ahead of UTC (for example Asia/Karachi in the evening).
+function todayInTimezone(timezone: string): Date {
+  try {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: timezone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date());
+    return new Date(`${parts}T12:00:00Z`);
+  } catch {
+    return startOfDay(new Date());
+  }
 }
 
 function agoLabel(iso: string, now: number): string {
@@ -88,7 +105,7 @@ export default async function DashboardPage() {
   ]);
 
   const now = Date.now();
-  const today = startOfDay(new Date(now));
+  const today = todayInTimezone(settings.timezone);
   const clientNameById = new Map(clients.map((c) => [c.id, c.name]));
   const projectNameById = new Map(projects.map((p) => [p.id, p.name]));
   const userById = new Map(users.map((u) => [u.id, u]));

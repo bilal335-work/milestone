@@ -6,6 +6,7 @@ import { NewInvoiceForm } from "@/components/ProjectForms";
 import { currentUser } from "@/lib/auth";
 import { formatMoney, isTeam } from "@/lib/domain";
 import {
+  getUserSettings,
   visibleClients,
   visibleInvoices,
   visibleProjects,
@@ -17,15 +18,16 @@ export default async function InvoicesPage() {
   const user = await currentUser();
   if (!user) redirect("/login");
 
-  const [invoices, projects, clients] = await Promise.all([
+  const [invoices, projects, clients, settings] = await Promise.all([
     visibleInvoices(user),
     visibleProjects(user),
     visibleClients(user),
+    getUserSettings(user),
   ]);
 
   const openInvoices = invoices.filter((i) => i.status === "open");
   const paidInvoices = invoices.filter((i) => i.status === "paid");
-  const currency = invoices[0]?.currency ?? "GBP";
+  const currency = invoices[0]?.currency ?? "USD";
   const openTotal = openInvoices.reduce((sum, i) => sum + i.amountCents, 0);
   const paidTotal = paidInvoices.reduce((sum, i) => sum + i.amountCents, 0);
 
@@ -112,7 +114,7 @@ export default async function InvoicesPage() {
                     {invoice.status === "open"
                       ? "Final files unlock automatically once paid."
                       : invoice.status === "paid"
-                        ? `Payment recorded${invoice.paidAt ? ` on ${new Date(invoice.paidAt).toLocaleString("en-GB")}` : ""}. Linked final files are unlocked.`
+                        ? `Payment recorded${invoice.paidAt ? ` on ${new Date(invoice.paidAt).toLocaleString("en-GB", { timeZone: settings.timezone })}` : ""}. Linked final files are unlocked.`
                         : "This invoice was voided."}
                   </span>
                   {invoice.status === "open" && (

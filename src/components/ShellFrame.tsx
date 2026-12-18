@@ -35,7 +35,7 @@ export default function ShellFrame({
 }: ShellFrameProps) {
   const pathname = usePathname();
   const isDashboard = pathname === "/dashboard";
-  const [collapsed, setCollapsed] = useState(true);
+  const [collapsed, setCollapsed] = useState(false);
 
   useEffect(() => {
     try {

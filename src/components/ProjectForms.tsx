@@ -198,7 +198,7 @@ export function NewInvoiceForm({
       </div>
       <div className="field">
         <label htmlFor="invoice-currency">Currency</label>
-        <select id="invoice-currency" name="currency" defaultValue="GBP">
+        <select id="invoice-currency" name="currency" defaultValue="USD">
           <option value="GBP">GBP (£)</option>
           <option value="USD">USD ($)</option>
           <option value="EUR">EUR (€)</option>

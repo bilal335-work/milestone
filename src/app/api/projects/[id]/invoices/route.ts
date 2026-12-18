@@ -6,7 +6,7 @@ import { createInvoice } from "@/lib/store";
 const schema = z.object({
   description: z.string().trim().min(2, "Describe what this invoice is for.").max(200),
   amount: z.number().positive("Enter an amount above zero.").max(1000000),
-  currency: z.string().trim().length(3).default("GBP"),
+  currency: z.string().trim().length(3).default("USD"),
   dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a due date."),
 });
 

@@ -2,10 +2,11 @@ import { redirect } from "next/navigation";
 import Shell from "@/components/Shell";
 import InviteForm from "@/components/InviteForm";
 import RevokeInviteButton from "@/components/RevokeInviteButton";
+import NewInviteLinkButton from "@/components/NewInviteLinkButton";
 import { currentUser } from "@/lib/auth";
 import { canInviteUsers, isTeam } from "@/lib/domain";
 import { listInvites, listTeamMembers } from "@/lib/accounts";
-import { visibleClients } from "@/lib/store";
+import { getUserSettings, visibleClients } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
@@ -15,11 +16,13 @@ export default async function TeamPage() {
   if (!isTeam(user)) redirect("/dashboard");
 
   const isOwner = canInviteUsers(user);
-  const [membersResult, clients, invitesResult] = await Promise.all([
-    listTeamMembers(user),
-    visibleClients(user),
-    isOwner ? listInvites(user) : Promise.resolve(null),
-  ]);
+  const [membersResult, clients, invitesResult, settings] =
+    await Promise.all([
+      listTeamMembers(user),
+      visibleClients(user),
+      isOwner ? listInvites(user) : Promise.resolve(null),
+      getUserSettings(user),
+    ]);
 
   const members = membersResult.ok ? membersResult.value : [];
   const invites = invitesResult && invitesResult.ok ? invitesResult.value : [];
@@ -103,9 +106,19 @@ export default async function TeamPage() {
                         </span>
                       </td>
                       <td className="mono">
-                        {new Date(invite.expiresAt).toLocaleDateString("en-GB")}
+                        {new Date(invite.expiresAt).toLocaleDateString("en-GB", {
+                          timeZone: settings.timezone,
+                        })}
                       </td>
                       <td style={{ textAlign: "right" }}>
+                        {invite.status === "pending" && (
+                          <NewInviteLinkButton
+                            inviteId={invite.id}
+                            email={invite.email}
+                            role={invite.role}
+                            clientId={invite.clientId}
+                          />
+                        )}{" "}
                         {invite.status !== "accepted" && (
                           <RevokeInviteButton inviteId={invite.id} />
                         )}

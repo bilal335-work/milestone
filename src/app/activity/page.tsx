@@ -2,14 +2,17 @@ import { redirect } from "next/navigation";
 import Shell from "@/components/Shell";
 import ActivityFeed from "@/components/ActivityFeed";
 import { currentUser } from "@/lib/auth";
-import { visibleActivity } from "@/lib/store";
+import { getUserSettings, visibleActivity } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
 export default async function ActivityPage() {
   const user = await currentUser();
   if (!user) redirect("/login");
-  const initial = await visibleActivity(user, 30);
+  const [initial, settings] = await Promise.all([
+    visibleActivity(user, 30),
+    getUserSettings(user),
+  ]);
 
   return (
     <Shell user={user}>
@@ -22,7 +25,7 @@ export default async function ActivityPage() {
           </p>
         </div>
       </div>
-      <ActivityFeed initial={initial} />
+      <ActivityFeed initial={initial} timezone={settings.timezone} />
     </Shell>
   );
 }

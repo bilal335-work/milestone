@@ -13,7 +13,13 @@ interface Entry {
 // Polls the activity API every five seconds. It's a simple stand-in for
 // realtime updates that needs no extra services. The roadmap replaces it
 // with sockets, and the API shape already matches what that needs.
-export default function ActivityFeed({ initial }: { initial: Entry[] }) {
+export default function ActivityFeed({
+  initial,
+  timezone = "UTC",
+}: {
+  initial: Entry[];
+  timezone?: string;
+}) {
   const [entries, setEntries] = useState(initial);
 
   useEffect(() => {
@@ -43,7 +49,9 @@ export default function ActivityFeed({ initial }: { initial: Entry[] }) {
         <div className="activity-entry" key={entry.id}>
           <span className="activity-rail-dot" aria-hidden="true" />
           <div className="activity-time">
-            {new Date(entry.createdAt).toLocaleString("en-GB")}
+            {new Date(entry.createdAt).toLocaleString("en-GB", {
+              timeZone: timezone,
+            })}
           </div>
           <div className="activity-body">
             <div className="row-title">{entry.detail}</div>
