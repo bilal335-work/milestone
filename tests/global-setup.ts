@@ -7,6 +7,7 @@ export default function globalSetup() {
     {
       env: { ...process.env, DATABASE_URL: "file:./test.db" },
       stdio: "inherit",
+      shell: process.platform === "win32",
     },
   );
 }

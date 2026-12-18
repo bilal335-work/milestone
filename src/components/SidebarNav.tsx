@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLayoutEffect, useRef, useState } from "react";
+import { NavIcon, NavIconName } from "./Icons";
 
 export interface NavItem {
   href: string;
   label: string;
+  icon: NavIconName;
   count?: number;
 }
 
@@ -51,7 +53,13 @@ function applyIndicator(
   indicator.style.opacity = "1";
 }
 
-export default function SidebarNav({ groups }: { groups: NavGroup[] }) {
+export default function SidebarNav({
+  groups,
+  collapsed = false,
+}: {
+  groups: NavGroup[];
+  collapsed?: boolean;
+}) {
   const pathname = usePathname();
   const containerRef = useRef<HTMLDivElement>(null);
   const indicatorRef = useRef<HTMLDivElement>(null);
@@ -128,11 +136,23 @@ export default function SidebarNav({ groups }: { groups: NavGroup[] }) {
 
     previousIndicator = next;
 
+    const settleTimer = window.setTimeout(() => {
+      const c = containerRef.current;
+      const ind = indicatorRef.current;
+      const link = activeLinkRef.current;
+      if (!c || !ind || !link) return;
+      const settled = measureActive(c, link);
+      if (settled.width === 0 || settled.height === 0) return;
+      applyIndicator(ind, settled);
+      previousIndicator = settled;
+    }, 340);
+
     return () => {
+      window.clearTimeout(settleTimer);
       animationRef.current?.cancel();
       animationRef.current = null;
     };
-  }, [pathname, groups]);
+  }, [pathname, groups, collapsed]);
 
   useLayoutEffect(() => {
     function handleResize() {
@@ -190,8 +210,14 @@ export default function SidebarNav({ groups }: { groups: NavGroup[] }) {
                   href={item.href}
                   className={active ? "nav-link active" : "nav-link"}
                   aria-current={active ? "page" : undefined}
+                  title={collapsed ? item.label : undefined}
                 >
-                  <span>{item.label}</span>
+                  <span className="nav-link-main">
+                    <span className="nav-icon">
+                      <NavIcon name={item.icon} size={17} />
+                    </span>
+                    <span className="nav-label">{item.label}</span>
+                  </span>
                   {typeof item.count === "number" && item.count > 0 && (
                     <span className="nav-count">{item.count}</span>
                   )}

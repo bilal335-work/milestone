@@ -1,0 +1,293 @@
+.ms-cta-root {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 28px;
+  border: 1px solid #163a27;
+  background: #04110a;
+  color: #ffffff;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  box-shadow: 0 24px 60px -28px rgba(4, 17, 10, 0.72);
+}
+
+.ms-cta-root * {
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.ms-cta-root .ms-cta {
+  height: 540px;
+  overflow: hidden;
+  padding: 64px 24px 0;
+  position: relative;
+  width: 100%;
+  isolation: isolate;
+}
+
+.ms-cta-root .ms-cta-header {
+  position: relative;
+  z-index: 3;
+}
+
+.ms-cta-root .ms-cta-badge {
+  isolation: isolate;
+  overflow: hidden;
+  align-items: center;
+  backdrop-filter: blur(6px);
+  border-radius: 32px;
+  box-shadow: inset 0 -7px 11px rgba(74, 212, 138, 0.16);
+  display: flex;
+  margin: 0 auto 14px;
+  padding: 6px 15px;
+  position: relative;
+  width: max-content;
+  font-size: 13.5px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.ms-cta-root .ms-cta-badge::after {
+  background: linear-gradient(
+    90.01deg,
+    rgba(134, 239, 172, 0.35) 0.01%,
+    rgba(52, 211, 153, 0.32),
+    rgba(167, 243, 208, 0.32)
+  );
+  border-radius: inherit;
+  content: "";
+  inset: 0;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  -webkit-mask-composite: xor;
+  padding: 1px;
+  pointer-events: none;
+  position: absolute;
+}
+
+.ms-cta-root .ms-cta-badge span {
+  background: linear-gradient(0deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.45)),
+    linear-gradient(90.01deg, #86efac 0.01%, #4ade80, #a7f3d0);
+  background-blend-mode: normal, screen;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.ms-cta-root .ms-cta-title {
+  font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 52px;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-align: center;
+  margin: 0;
+}
+
+.ms-cta-root .ms-cta-title span {
+  background: linear-gradient(180deg, #ffffff, rgba(235, 248, 240, 0.72));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  display: block;
+}
+
+.ms-cta-root .ms-cta-sub {
+  color: rgba(215, 236, 224, 0.78);
+  margin: 14px auto 0;
+  max-width: 460px;
+  text-align: center;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.ms-cta-root .ms-cta-button {
+  backdrop-filter: blur(8px);
+  border-radius: 10px;
+  color: #ecfdf3;
+  display: block;
+  padding: 10px 20px;
+  position: relative;
+  width: max-content;
+  margin: 30px auto 0;
+  font-size: 14.5px;
+  line-height: 20px;
+  font-weight: 600;
+  text-decoration: none;
+  isolation: isolate;
+  z-index: 3;
+}
+
+.ms-cta-root .ms-cta-button::before,
+.ms-cta-root .ms-cta-button::after,
+.ms-cta-root .ms-cta-button-border {
+  border-radius: inherit;
+  height: 100%;
+  left: 0;
+  position: absolute;
+  top: 0;
+  width: 100%;
+  z-index: -1;
+}
+
+.ms-cta-root .ms-cta-button::before,
+.ms-cta-root .ms-cta-button::after {
+  content: "";
+  display: block;
+  transition: 0.2s opacity cubic-bezier(0.6, 0.6, 0, 1);
+}
+
+.ms-cta-root .ms-cta-button::before {
+  background: linear-gradient(180deg, rgba(16, 82, 49, 0), rgba(16, 82, 49, 0.42)),
+    rgba(29, 115, 71, 0.22);
+  box-shadow: inset 0 0 12px rgba(134, 239, 172, 0.28);
+}
+
+.ms-cta-root .ms-cta-button::after {
+  opacity: 0;
+  background: linear-gradient(180deg, rgba(16, 82, 49, 0), rgba(22, 110, 66, 0.58)),
+    rgba(29, 115, 71, 0.38);
+  box-shadow: inset 0 0 14px rgba(134, 239, 172, 0.5);
+}
+
+.ms-cta-root .ms-cta-button:hover::before {
+  opacity: 0;
+}
+
+.ms-cta-root .ms-cta-button:hover::after {
+  opacity: 1;
+}
+
+.ms-cta-root .ms-cta-button:hover {
+  color: #ffffff;
+}
+
+.ms-cta-root .ms-cta-button-border::before {
+  background: linear-gradient(180deg, rgba(167, 243, 208, 0.36), rgba(167, 243, 208, 0)),
+    linear-gradient(0deg, rgba(134, 239, 172, 0.38), rgba(134, 239, 172, 0.38));
+  border-radius: inherit;
+  content: "";
+  inset: 0;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  -webkit-mask-composite: xor;
+  padding: 1px;
+  pointer-events: none;
+  position: absolute;
+}
+
+.ms-cta-root .ms-cta-button:focus-visible {
+  outline: 2px solid #4ade80;
+  outline-offset: 4px;
+}
+
+.ms-cta-root .ms-black-hole {
+  height: 810px;
+  left: 50%;
+  mask-image: radial-gradient(50% 50% at 50% 50%, #fff 60.94%, transparent 100%);
+  -webkit-mask-image: radial-gradient(50% 50% at 50% 50%, #fff 60.94%, transparent 100%);
+  mask-size: cover;
+  position: absolute;
+  top: 20px;
+  transform: translateX(-50%);
+  width: 1440px;
+  z-index: -1;
+}
+
+.ms-cta-root .ms-video-wrap {
+  left: -280px;
+  position: relative;
+  width: 2000px;
+  pointer-events: none;
+}
+
+.ms-cta-root .ms-video-wrap video {
+  height: auto;
+  width: 100%;
+  /* Shift violet horizon glow cleanly into Milestone's emerald/mint green */
+  filter: hue-rotate(-118deg) saturate(1.15) brightness(1.05);
+}
+
+.ms-cta-root .ms-stars {
+  height: 700px;
+  left: 50%;
+  mask-image: radial-gradient(
+    50% 50% at 50% 50%,
+    rgba(217, 217, 217, 0) 27.08%,
+    #d9d9d9 47.92%,
+    rgba(217, 217, 217, 0.8) 75%,
+    rgba(217, 217, 217, 0)
+  );
+  -webkit-mask-image: radial-gradient(
+    50% 50% at 50% 50%,
+    rgba(217, 217, 217, 0) 27.08%,
+    #d9d9d9 47.92%,
+    rgba(217, 217, 217, 0.8) 75%,
+    rgba(217, 217, 217, 0)
+  );
+  mask-size: cover;
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  width: 700px;
+  animation: ms-cta-orbit 70s linear infinite;
+}
+
+.ms-cta-root .ms-stars i {
+  background: rgba(255, 255, 255, 0);
+  border-radius: 5px;
+  height: 2px;
+  position: absolute;
+  width: 2px;
+  animation: ms-cta-twinkle linear infinite;
+}
+
+.ms-cta-root .ms-stars i:nth-child(3n) {
+  opacity: 0.5;
+}
+
+@keyframes ms-cta-orbit {
+  from {
+    transform: translateZ(0) translate(-50%, -50%) rotate(0);
+  }
+  to {
+    transform: translateZ(0) translate(-50%, -50%) rotate(-360deg);
+  }
+}
+
+@keyframes ms-cta-twinkle {
+  0% {
+    background: rgba(255, 255, 255, 0);
+    transform: translateZ(0) translate(0) scale(1);
+  }
+  10% {
+    background: #d8f8e4;
+  }
+  100% {
+    background: #d8f8e4;
+    transform: translateZ(0) var(--travel) scale(0.5);
+  }
+}
+
+@media (max-width: 1024px) {
+  .ms-cta-root .ms-cta {
+    height: 480px;
+    padding-top: 52px;
+  }
+  .ms-cta-root .ms-cta-title {
+    font-size: 36px;
+    line-height: 1.15;
+  }
+  .ms-cta-root .ms-black-hole {
+    width: 1028px;
+    height: 578px;
+    top: 120px;
+  }
+  .ms-cta-root .ms-video-wrap {
+    left: -170px;
+    width: 1368px;
+  }
+}

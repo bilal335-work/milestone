@@ -1,10 +1,14 @@
-import Link from "next/link";
 import { User, isTeam } from "@/lib/domain";
-import { DEMO_ORG_ID } from "@/lib/demo-data";
 import { getShellSummary } from "@/lib/store";
-import { BrandMark } from "./Icons";
-import LogoutButton from "./LogoutButton";
-import SidebarNav, { NavGroup } from "./SidebarNav";
+import ShellFrame from "./ShellFrame";
+import { NavGroup } from "./SidebarNav";
+
+function initialsOf(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
 
 export default async function Shell({
   user,
@@ -22,17 +26,35 @@ export default async function Shell({
     {
       label: "Work",
       items: [
-        { href: "/dashboard", label: "Dashboard" },
-        { href: "/projects", label: "Projects" },
-        { href: "/approvals", label: "Approvals", count: approvalCount },
-        { href: "/activity", label: "Activity" },
+        { href: "/dashboard", label: "Dashboard", icon: "dashboard" },
+        { href: "/projects", label: "Projects", icon: "projects" },
+        {
+          href: "/approvals",
+          label: "Approvals",
+          icon: "approvals",
+          count: approvalCount,
+        },
+        { href: "/activity", label: "Activity", icon: "activity" },
       ],
     },
     {
       label: "Money",
       items: [
-        { href: "/invoices", label: "Invoices", count: openInvoiceCount },
-        ...(team ? [{ href: "/billing", label: "Billing and plan" }] : []),
+        {
+          href: "/invoices",
+          label: "Invoices",
+          icon: "invoices",
+          count: openInvoiceCount,
+        },
+        ...(team
+          ? [
+              {
+                href: "/billing",
+                label: "Billing and plan",
+                icon: "billing" as const,
+              },
+            ]
+          : []),
       ],
     },
   ];
@@ -41,55 +63,31 @@ export default async function Shell({
     navGroups.push({
       label: "Studio",
       items: [
-        { href: "/clients", label: "Clients" },
-        { href: "/team", label: "Team" },
+        { href: "/clients", label: "Clients", icon: "clients" },
+        { href: "/team", label: "Team", icon: "team" },
       ],
     });
   }
 
-  const isDemoWorkspace = organisation.id === DEMO_ORG_ID;
+  const roleLabel =
+    user.role === "client"
+      ? "Client"
+      : user.role === "owner"
+        ? "Owner"
+        : "Team member";
 
   return (
-    <div className="shell">
-      <a className="skip-link" href="#main">
-        Skip to content
-      </a>
-      <nav className="sidebar" aria-label="Main">
-        <div className="sidebar-top">
-          <Link href="/dashboard" className="brand-row">
-            <span className="brand-mark">
-              <BrandMark size={20} />
-            </span>
-            <span className="brand-text">
-              <span className="brand">Milestone</span>
-              <span className="org">{organisation.name}</span>
-            </span>
-          </Link>
-        </div>
-
-        <SidebarNav groups={navGroups} />
-
-        <div className="spacer" />
-        <div className="sidebar-footer">
-          <div className="account-line">
-            <span className="account-name">{user.name}</span>
-            <span className="account-meta">
-              {user.role === "client" ? "Client" : user.role === "owner" ? "Owner" : "Team member"} · {organisation.name}
-            </span>
-          </div>
-          {isDemoWorkspace && (
-            <p className="demo-note">
-              Demo workspace. Fernwood Studio and its clients are fictional,
-              and payments here do not move real money.
-            </p>
-          )}
-          <LogoutButton />
-        </div>
-      </nav>
-
-      <div className="workspace">
-        <main className="main" id="main">{children}</main>
-      </div>
-    </div>
+    <ShellFrame
+      organisationName={organisation.name}
+      plan={organisation.plan}
+      userName={user.name}
+      userInitials={initialsOf(user.name)}
+      roleLabel={roleLabel}
+      approvalCount={approvalCount}
+      openInvoiceCount={openInvoiceCount}
+      navGroups={navGroups}
+    >
+      {children}
+    </ShellFrame>
   );
 }

@@ -1,0 +1,250 @@
+.ms-footer-root {
+  position: relative;
+  isolation: isolate;
+  background: #05110a;
+  color: #9bb1a4;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  overflow: clip;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ms-footer-root * {
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.ms-footer-root a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.ms-footer-root .ms-footer-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.ms-footer-root .ms-footer-top {
+  padding: 32px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  min-height: 88px;
+}
+
+.ms-footer-root .ms-footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #ffffff;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.ms-footer-root .ms-footer-socials {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.ms-footer-root .ms-footer-socials a {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  color: #8fa698;
+  transition: color 0.18s ease, background-color 0.18s ease;
+}
+
+.ms-footer-root .ms-footer-socials a:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.ms-footer-root .ms-footer-columns {
+  margin: 0 40px;
+  display: flex;
+}
+
+.ms-footer-root .ms-footer-col {
+  width: 20%;
+  min-width: 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 40px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 32px;
+}
+
+.ms-footer-root .ms-footer-col:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+
+.ms-footer-root .ms-footer-group h3 {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffffff;
+  margin: 0 0 14px;
+}
+
+.ms-footer-root .ms-footer-group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ms-footer-root .ms-footer-group li {
+  min-height: 24px;
+  line-height: 24px;
+}
+
+.ms-footer-root .ms-footer-group li + li {
+  margin-top: 7px;
+}
+
+.ms-footer-root .ms-footer-link {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.ms-footer-root .ms-footer-link a {
+  font-size: 14px;
+  line-height: 18px;
+  color: #93ab9d;
+  transition: color 0.18s ease;
+  overflow-wrap: anywhere;
+}
+
+.ms-footer-root .ms-footer-link a:hover {
+  color: #ffffff;
+}
+
+.ms-footer-root .ms-footer-link i {
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: #6ee7b7;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+}
+
+.ms-footer-root .ms-footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 28px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13.5px;
+  color: #7d9687;
+}
+
+.ms-footer-root .ms-footer-bottom p {
+  margin: 0;
+}
+
+.ms-footer-root .ms-lang-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: #a6bdb0;
+}
+
+.ms-footer-root .ms-wordmark-wrap {
+  max-width: 1320px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 12px 40px 0;
+}
+
+.ms-footer-root .ms-wordmark {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1200 / 215;
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+}
+
+.ms-footer-root .ms-wordmark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ms-footer-root .ms-wordmark canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@media (max-width: 1180px) {
+  .ms-footer-root .ms-footer-columns {
+    flex-wrap: wrap;
+  }
+  .ms-footer-root .ms-footer-col {
+    width: 33.333%;
+    padding: 28px 20px;
+  }
+  .ms-footer-root .ms-footer-col:nth-child(4),
+  .ms-footer-root .ms-footer-col:nth-child(5) {
+    width: 50%;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .ms-footer-root .ms-footer-col:nth-child(4) {
+    border-left: 0;
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .ms-footer-root .ms-footer-top,
+  .ms-footer-root .ms-footer-bottom {
+    padding: 24px 20px;
+  }
+  .ms-footer-root .ms-footer-columns {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .ms-footer-root .ms-footer-col {
+    display: contents;
+  }
+  .ms-footer-root .ms-footer-group {
+    padding: 24px 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .ms-footer-root .ms-footer-group:nth-child(even) {
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .ms-footer-root .ms-wordmark-wrap {
+    padding: 8px 20px 0;
+  }
+  .ms-footer-root .ms-footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

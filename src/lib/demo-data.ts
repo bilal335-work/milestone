@@ -30,12 +30,12 @@ export interface DemoSeedData {
 
 export function buildDemoSeedData(): DemoSeedData {
   return {
-    organisation: { id: DEMO_ORG_ID, name: "Fernwood Studio (demo)", plan: "free" },
+    organisation: { id: DEMO_ORG_ID, name: "Fernwood Studio", plan: "free" },
     users: [
       {
         id: "user-owner",
         organisationId: DEMO_ORG_ID,
-        name: "Alex Reid",
+        name: "Muhammad Bilal",
         email: "owner@demo.milestone.app",
         role: "owner",
         demoPassword: "demo-owner",
@@ -71,14 +71,14 @@ export function buildDemoSeedData(): DemoSeedData {
       {
         id: "client-harbour",
         organisationId: DEMO_ORG_ID,
-        name: "Harbour Dental (demo client)",
+        name: "Harbour Dental",
         contactName: "Priya Shah",
         contactEmail: "client@demo.milestone.app",
       },
       {
         id: "client-fern",
         organisationId: DEMO_ORG_ID,
-        name: "Fern Bakery (demo client)",
+        name: "Fern Bakery",
         contactName: "Tom Becker",
         contactEmail: "fern@demo.milestone.app",
       },
@@ -146,7 +146,7 @@ export function buildDemoSeedData(): DemoSeedData {
         isFinal: true,
         invoiceId: "inv-1002",
         files: [
-          { id: "f3", fileName: "harbour-dental-site-final.zip", sizeKb: 9210, version: 1, uploadedBy: "Alex Reid", uploadedAt: "2026-12-13T09:15:00.000Z" },
+          { id: "f3", fileName: "harbour-dental-site-final.zip", sizeKb: 9210, version: 1, uploadedBy: "Muhammad Bilal", uploadedAt: "2026-12-13T09:15:00.000Z" },
         ],
         updatedAt: "2026-12-13T09:15:00.000Z",
       },
@@ -186,7 +186,7 @@ export function buildDemoSeedData(): DemoSeedData {
         isFinal: true,
         invoiceId: "inv-1001",
         files: [
-          { id: "f5", fileName: "fern-labels-print.zip", sizeKb: 4310, version: 1, uploadedBy: "Alex Reid", uploadedAt: "2026-12-08T16:40:00.000Z" },
+          { id: "f5", fileName: "fern-labels-print.zip", sizeKb: 4310, version: 1, uploadedBy: "Muhammad Bilal", uploadedAt: "2026-12-08T16:40:00.000Z" },
         ],
         updatedAt: "2026-12-08T16:40:00.000Z",
       },
