@@ -37,7 +37,9 @@ All captures come from the live app running locally.
 - **Real accounts and sessions**: Sign up as a workspace owner, log in, and log out. Passwords use Node `scrypt` with per-user random salts and timing-safe checks. Sessions run on HMAC SHA-256 signed `httpOnly` cookies.
 - **Single-use invite links**: Owners can invite teammates or client users by email and role. Invite tokens are 32 random bytes stored only as SHA-256 hashes and expire after 7 days.
 - **Server-enforced tenant isolation**: Every tenant table carries an `organisationId`, and client users are scoped again by `clientId` on the server. Guessing another client's URL returns `404`.
-- **Workspace views**: Dashboard with live KPI counters, weekly progress candles, a persisted time tracker, four-column Kanban board with saved task moves, monthly calendar built from real due dates, Analytics (`7D`/`30D`/`90D` + CSV export) computed from completed tasks and logged time, Team directory with pending invites, Help center, and Settings that persist to the account.
+- **Workspace views**: Multi-page routes under a persistent app shell with per-page skeleton loading: Dashboard (`/dashboard`), Kanban board (`/dashboard/tasks`), monthly calendar (`/dashboard/calendar`), Analytics (`/dashboard/analytics`, `7D`/`30D`/`90D` + CSV export), Team directory (`/dashboard/team`), Help center (`/dashboard/help`), and account Settings (`/dashboard/settings`).
+- **Portal pages**: Dedicated views for Projects (`/projects`, `/projects/[id]`), Clients (`/clients`), Approvals (`/approvals`), Invoices (`/invoices`), Billing (`/billing`), Team & Invites (`/team`), and Activity (`/activity`), all sharing the same layout and navigation shell.
+- **Timezone-aware dates**: Signup captures the user's browser timezone so due dates, calendars, and timestamps stay aligned.
 - **Review and approval rules**: Deliverables move from draft to review to approved through one server-side transition table, so approved work can't quietly slip backwards.
 - **Payment-gated final files**: Upload real files (up to 10 MB) as deliverable versions. Team members can always download, non-final drafts stay open for feedback, and final files unlock the moment their linked invoice is paid. Downloads are checked on the server every time.
 - **Server-enforced plan caps**: Free workspaces cap at 3 active projects and 2 clients. Upgrading to Pro raises both limits to 50.
@@ -72,7 +74,7 @@ npm run setup
 npm run dev
 ```
 
-`npm run setup` copies `.env.example` to `.env` if missing, generates the Prisma client, pushes the SQLite schema to `prisma/dev.db`, and seeds the fictional Fernwood Studio demo workspace.
+`npm run setup` copies `.env.example` to `.env` if missing, generates the Prisma client, pushes the SQLite schema to `prisma/dev.db`, and seeds the fictional Fernwood Studio demo workspace. On hosted standalone deploys, the server initializes the database on boot and stores it outside the release folder so visitor data persists across deploys. To reset the demo workspace locally, run `FORCE_DEMO_SEED=1 npx tsx prisma/seed.ts`.
 
 Open `http://localhost:3000`. Create a fresh workspace on `/signup`, or sign in with one of the fictional demo accounts on `/login`:
 
