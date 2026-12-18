@@ -26,7 +26,7 @@ const TABS: ShowcaseTab[] = [
     body: "Track live project counts, weekly progress candles, team workload, and your built-in session timer on one screen. Nothing is hidden across separate spreadsheets or status emails.",
     cta: "Explore dashboard",
     href: "/login",
-    screenshot: "/screenshots/dashboard.png?v=3",
+    screenshot: "/screenshots/dashboard.png?v=4",
     alt: "Milestone live dashboard showing project metrics, weekly progress candles, team collaboration, and time tracker",
   },
   {
@@ -36,7 +36,7 @@ const TABS: ShowcaseTab[] = [
     body: "Drag cards across To do, In progress, In review, and Done, or filter by priority and owner. Every card keeps its progress bar, due date, and notes in one place.",
     cta: "Open tasks board",
     href: "/login",
-    screenshot: "/screenshots/tasks.png?v=3",
+    screenshot: "/screenshots/tasks.png?v=4",
     alt: "Milestone four-column Kanban tasks board with filters and priority flags",
   },
   {
@@ -46,7 +46,7 @@ const TABS: ShowcaseTab[] = [
     body: "Meetings, design reviews, and handoff deadlines sit on the same monthly calendar. Click any date to check the day's agenda and who is joining.",
     cta: "View calendar",
     href: "/login",
-    screenshot: "/screenshots/calendar.png?v=3",
+    screenshot: "/screenshots/calendar.png?v=4",
     alt: "Milestone monthly calendar view with daily agenda and upcoming deadlines",
   },
   {
@@ -56,7 +56,7 @@ const TABS: ShowcaseTab[] = [
     body: "Update your team profile, choose which notifications actually reach you, and tune the workspace accent color to match your studio's brand.",
     cta: "Try workspace settings",
     href: "/login",
-    screenshot: "/screenshots/settings.png?v=3",
+    screenshot: "/screenshots/settings.png?v=4",
     alt: "Milestone workspace settings page showing profile details and customization controls",
   },
 ];

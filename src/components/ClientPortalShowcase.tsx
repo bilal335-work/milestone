@@ -22,7 +22,7 @@ const CARDS = [
     stipple: "text-[#0e2a1b]/15",
     cardBorder: "border-[#dce4de]",
     cardShadow: "shadow-[0_6px_24px_-14px_rgba(19,26,21,0.12)]",
-    screenshot: "/screenshots/mobile-dashboard.png?v=3",
+    screenshot: "/screenshots/mobile-dashboard.png?v=4",
     alt: "Scoped client portal mobile dashboard view",
   },
   {
@@ -37,7 +37,7 @@ const CARDS = [
     stipple: "text-[#131a15]/12",
     cardBorder: "border-[#dce4de]",
     cardShadow: "shadow-[0_6px_24px_-14px_rgba(19,26,21,0.12)]",
-    screenshot: "/screenshots/mobile-tasks.png?v=3",
+    screenshot: "/screenshots/mobile-tasks.png?v=4",
     alt: "Mobile Kanban review stages and client feedback",
   },
   {
@@ -52,7 +52,7 @@ const CARDS = [
     stipple: "text-[#0d2619]/15",
     cardBorder: "border-[#dce4de]",
     cardShadow: "shadow-[0_6px_24px_-14px_rgba(19,26,21,0.12)]",
-    screenshot: "/screenshots/mobile-calendar.png?v=3",
+    screenshot: "/screenshots/mobile-calendar.png?v=4",
     alt: "Mobile calendar milestones and dated sign-off log",
   },
   {
@@ -67,7 +67,7 @@ const CARDS = [
     stipple: "text-white/15",
     cardBorder: "border-[#1a4730]",
     cardShadow: "shadow-[0_12px_30px_-14px_rgba(11,36,24,0.45)]",
-    screenshot: "/screenshots/mobile-settings.png?v=3",
+    screenshot: "/screenshots/mobile-settings.png?v=4",
     alt: "Mobile workspace controls and payment gate settings",
   },
 ] as const;
