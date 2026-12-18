@@ -37,9 +37,9 @@ All captures come from the live app running locally.
 - **Real accounts and sessions**: Sign up as a workspace owner, log in, and log out. Passwords use Node `scrypt` with per-user random salts and timing-safe checks. Sessions run on HMAC SHA-256 signed `httpOnly` cookies.
 - **Single-use invite links**: Owners can invite teammates or client users by email and role. Invite tokens are 32 random bytes stored only as SHA-256 hashes and expire after 7 days.
 - **Server-enforced tenant isolation**: Every tenant table carries an `organisationId`, and client users are scoped again by `clientId` on the server. Guessing another client's URL returns `404`.
-- **Workspace views**: Dashboard with live KPI counters, weekly progress candles, time tracker, four-column Kanban board, monthly calendar, Analytics (`7D`/`30D`/`90D` + CSV export), Team directory, Help center, and Settings.
+- **Workspace views**: Dashboard with live KPI counters, weekly progress candles, a persisted time tracker, four-column Kanban board with saved task moves, monthly calendar built from real due dates, Analytics (`7D`/`30D`/`90D` + CSV export) computed from completed tasks and logged time, Team directory with pending invites, Help center, and Settings that persist to the account.
 - **Review and approval rules**: Deliverables move from draft to review to approved through one server-side transition table, so approved work can't quietly slip backwards.
-- **Payment-gated final files**: Team members can always download, non-final drafts stay open for feedback, and final files unlock the moment their linked invoice is paid.
+- **Payment-gated final files**: Upload real files (up to 10 MB) as deliverable versions. Team members can always download, non-final drafts stay open for feedback, and final files unlock the moment their linked invoice is paid. Downloads are checked on the server every time.
 - **Server-enforced plan caps**: Free workspaces cap at 3 active projects and 2 clients. Upgrading to Pro raises both limits to 50.
 - **Dated audit log**: Signups, invites, approvals, comments, payments, and plan changes record an actor and timestamp.
 
@@ -47,7 +47,7 @@ All captures come from the live app running locally.
 
 - **Payments and plan upgrades**: Clicking pay or upgrade updates the database in demo mode. No card is asked for and no money moves.
 - **Email delivery**: Creating an invite shows a copyable invite link in the UI instead of sending an outbound email.
-- **File storage**: Deliverables track filenames, versions, and lock state in SQLite without S3 object uploads yet.
+- **File storage**: Uploaded deliverable files are stored in SQLite with their versions and lock state. That suits this demo scale; a production version would move binaries to S3-compatible object storage.
 - **Password resets**: Not wired up yet.
 
 ## Stack
@@ -56,7 +56,7 @@ All captures come from the live app running locally.
 - Tailwind CSS v4, Motion, Lucide icons, and Lenis smooth scroll
 - Prisma with SQLite for local development
 - Zod for API input validation
-- Vitest for unit and integration tests (`37/37` passing)
+- Vitest for unit and integration tests (`43/43` passing)
 
 Pure domain rules (permissions, deliverable transitions, payment gate, invite rules, plan limits) live in `src/lib/domain.ts` with zero framework or database imports. Prisma persistence lives in `src/lib/store.ts` and `src/lib/accounts.ts`.
 

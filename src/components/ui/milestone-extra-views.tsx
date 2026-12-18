@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { motion } from "motion/react";
 import {
   ArrowUpRight,
@@ -20,84 +20,33 @@ type RangeKey = "7D" | "30D" | "90D";
 type DeptFilter = "All" | "Engineering" | "Design" | "QA" | "Operations";
 type HelpTopic = "All" | "Getting started" | "Client portal" | "Billing & gates" | "Shortcuts";
 
-const ANALYTICS_DATA: Record<
-  RangeKey,
-  {
-    completed: number;
-    completedDelta: string;
-    hours: number;
-    hoursDelta: string;
-    onTime: number;
-    onTimeDelta: string;
-    cycleDays: string;
-    cycleDelta: string;
-    bars: { label: string; current: number; prev: number }[];
-  }
-> = {
-  "7D": {
-    completed: 18,
-    completedDelta: "+4 vs last week",
-    hours: 142,
-    hoursDelta: "+11h vs last week",
-    onTime: 94,
-    onTimeDelta: "+3% vs last week",
-    cycleDays: "1.8d",
-    cycleDelta: "-0.4d faster",
-    bars: [
-      { label: "Mon", current: 64, prev: 48 },
-      { label: "Tue", current: 82, prev: 62 },
-      { label: "Wed", current: 95, prev: 71 },
-      { label: "Thu", current: 78, prev: 68 },
-      { label: "Fri", current: 88, prev: 60 },
-      { label: "Sat", current: 42, prev: 35 },
-      { label: "Sun", current: 30, prev: 24 },
-    ],
-  },
-  "30D": {
-    completed: 74,
-    completedDelta: "+12 vs last month",
-    hours: 586,
-    hoursDelta: "+34h vs last month",
-    onTime: 92,
-    onTimeDelta: "+5% vs last month",
-    cycleDays: "2.1d",
-    cycleDelta: "-0.3d faster",
-    bars: [
-      { label: "W1", current: 72, prev: 58 },
-      { label: "W2", current: 86, prev: 70 },
-      { label: "W3", current: 79, prev: 65 },
-      { label: "W4", current: 94, prev: 74 },
-    ],
-  },
-  "90D": {
-    completed: 216,
-    completedDelta: "+38 vs prev quarter",
-    hours: 1710,
-    hoursDelta: "+112h vs prev quarter",
-    onTime: 91,
-    onTimeDelta: "+4% vs prev quarter",
-    cycleDays: "2.3d",
-    cycleDelta: "-0.5d faster",
-    bars: [
-      { label: "Oct", current: 74, prev: 62 },
-      { label: "Nov", current: 88, prev: 71 },
-      { label: "Dec", current: 96, prev: 80 },
-    ],
-  },
+export interface AnalyticsRangeData {
+  completed: number;
+  completedDelta: string;
+  hours: number;
+  hoursDelta: string;
+  onTime: number;
+  onTimeDelta: string;
+  cycleDays: string;
+  cycleDelta: string;
+  bars: { label: string; current: number; prev: number }[];
+}
+
+export type AnalyticsData = Record<RangeKey, AnalyticsRangeData>;
+
+export interface Contributor {
+  name: string;
+  role: string;
+  tint: string;
+  shipped: number;
+  pct: number;
+}
+
+const EMPTY_ANALYTICS: AnalyticsData = {
+  "7D": { completed: 0, completedDelta: "No completed tasks yet", hours: 0, hoursDelta: "No time logged yet", onTime: 0, onTimeDelta: "Nothing due yet", cycleDays: "0d", cycleDelta: "No cycle data yet", bars: [] },
+  "30D": { completed: 0, completedDelta: "No completed tasks yet", hours: 0, hoursDelta: "No time logged yet", onTime: 0, onTimeDelta: "Nothing due yet", cycleDays: "0d", cycleDelta: "No cycle data yet", bars: [] },
+  "90D": { completed: 0, completedDelta: "No completed tasks yet", hours: 0, hoursDelta: "No time logged yet", onTime: 0, onTimeDelta: "Nothing due yet", cycleDays: "0d", cycleDelta: "No cycle data yet", bars: [] },
 };
-
-const CONTRIBUTORS = [
-  { name: "Muhammad Bilal", role: "Agency Owner", tint: "#cdeedb", shipped: 22, pct: 92 },
-  { name: "Priya Raman", role: "Lead Designer", tint: "#f6c6c2", shipped: 19, pct: 84 },
-  { name: "Mateo Silva", role: "Backend Engineer", tint: "#cdeccf", shipped: 16, pct: 76 },
-  { name: "Hana Kobayashi", role: "Frontend Engineer", tint: "#cfd6f7", shipped: 14, pct: 68 },
-  { name: "Owen Mercer", role: "Product QA", tint: "#f5dfb5", shipped: 11, pct: 55 },
-];
-
-const HEATMAP_CELLS = Array.from({ length: 140 }, (_, i) => {
-  const v = Math.abs(Math.sin((i + 7) * 12.9898) * 43758.5453) % 1;
-  return v > 0.78 ? 4 : v > 0.56 ? 3 : v > 0.34 ? 2 : v > 0.16 ? 1 : 0;
-});
 
 function getInitials(name: string) {
   return name
@@ -110,11 +59,19 @@ function getInitials(name: string) {
 
 export function AnalyticsView({
   onToast,
+  analytics,
+  contributors,
+  heatmap,
 }: {
   onToast: (msg: string) => void;
+  analytics?: AnalyticsData;
+  contributors?: Contributor[];
+  heatmap?: number[];
 }) {
   const [range, setRange] = useState<RangeKey>("7D");
-  const data = ANALYTICS_DATA[range];
+  const data = (analytics ?? EMPTY_ANALYTICS)[range];
+  const contributorList = contributors ?? [];
+  const heatmapCells = heatmap ?? Array.from({ length: 140 }, () => 0);
 
   const exportCsv = () => {
     const rows = [
@@ -287,7 +244,7 @@ export function AnalyticsView({
             Top Contributors
           </h2>
           <ul className="mt-4 grid gap-3.5">
-            {CONTRIBUTORS.map((c) => (
+            {contributorList.map((c) => (
               <li key={c.name} className="flex items-center gap-3">
                 <span
                   className="grid h-9 w-9 flex-none place-items-center rounded-full text-[12px] font-semibold text-[#131a15]"
@@ -312,6 +269,11 @@ export function AnalyticsView({
               </li>
             ))}
           </ul>
+          {contributorList.length === 0 ? (
+            <p className="mt-4 text-[13.5px] text-muted-foreground">
+              No completed tasks yet. Finish a task and it shows up here.
+            </p>
+          ) : null}
         </section>
       </div>
 
@@ -326,7 +288,7 @@ export function AnalyticsView({
           </span>
         </div>
         <div className="fy-heat mt-4 h-[108px]">
-          {HEATMAP_CELLS.map((lvl, idx) => (
+          {heatmapCells.map((lvl, idx) => (
             <span
               key={idx}
               className={`rounded-[4px] ${heatColor[lvl]}`}
@@ -339,7 +301,7 @@ export function AnalyticsView({
   );
 }
 
-interface Teammate {
+export interface Teammate {
   id: string;
   name: string;
   role: string;
@@ -352,105 +314,21 @@ interface Teammate {
   avatar?: string;
 }
 
-const BASE_TEAMMATES: Teammate[] = [
-  {
-    id: "tm-owner",
-    name: "Muhammad Bilal",
-    role: "Agency Owner",
-    dept: "Operations",
-    status: "online",
-    location: "Lahore · PKT",
-    workload: 72,
-    tint: "#cdeedb",
-    task: "Client Delivery Portal Launch",
-    avatar: "/avatar-bilal.jpg",
-  },
-  {
-    id: "tm-1",
-    name: "Priya Raman",
-    role: "Lead Product Designer",
-    dept: "Design",
-    status: "online",
-    location: "London · GMT",
-    workload: 84,
-    tint: "#f6c6c2",
-    task: "Design System Tokens",
-  },
-  {
-    id: "tm-2",
-    name: "Mateo Silva",
-    role: "Senior Backend Engineer",
-    dept: "Engineering",
-    status: "focus",
-    location: "Lisbon · WET",
-    workload: 78,
-    tint: "#cdeccf",
-    task: "Passkey Sign-in & Auth",
-  },
-  {
-    id: "tm-3",
-    name: "Hana Kobayashi",
-    role: "Frontend Engineer",
-    dept: "Engineering",
-    status: "online",
-    location: "Tokyo · JST",
-    workload: 62,
-    tint: "#cfd6f7",
-    task: "Saved Filters for Projects",
-  },
-  {
-    id: "tm-4",
-    name: "Owen Mercer",
-    role: "QA Lead",
-    dept: "QA",
-    status: "away",
-    location: "Toronto · EST",
-    workload: 54,
-    tint: "#f5dfb5",
-    task: "Safari & Firefox Regression Pass",
-  },
-  {
-    id: "tm-5",
-    name: "Maya Kovac",
-    role: "Brand Designer",
-    dept: "Design",
-    status: "online",
-    location: "Berlin · CET",
-    workload: 68,
-    tint: "#c9ebf0",
-    task: "Brand Illustration Set",
-  },
-];
-
 export function TeamView({
   q,
-  extraMembers,
+  members,
   onAddMember,
+  canAddMember = true,
 }: {
   q: string;
-  extraMembers: { id: string; name: string; tint: string; task: string }[];
+  members: Teammate[];
   onAddMember: () => void;
+  canAddMember?: boolean;
 }) {
   const [dept, setDept] = useState<DeptFilter>("All");
-  const [selectedId, setSelectedId] = useState<string>("tm-owner");
+  const [selectedId, setSelectedId] = useState<string>(members[0]?.id ?? "");
 
-  const allMembers = useMemo<Teammate[]>(() => {
-    const existingNames = new Set(BASE_TEAMMATES.map((m) => m.name.toLowerCase()));
-    const added: Teammate[] = extraMembers
-      .filter((m) => !existingNames.has(m.name.toLowerCase()))
-      .map((m) => ({
-        id: m.id,
-        name: m.name,
-        role: "Studio Member",
-        dept: "Engineering",
-        status: "online",
-        location: "Remote",
-        workload: 45,
-        tint: m.tint,
-        task: m.task,
-      }));
-    return [...BASE_TEAMMATES, ...added];
-  }, [extraMembers]);
+  const allMembers = members;
 
   const filtered = allMembers.filter((m) => {
     if (dept !== "All" && m.dept !== dept) return false;
@@ -460,13 +338,13 @@ export function TeamView({
     return true;
   });
 
-  const onlineCount = allMembers.filter((m) => m.status === "online").length;
+  const invitedCount = allMembers.filter((m) => m.status === "away").length;
   const activeMember = allMembers.find((m) => m.id === selectedId) ?? filtered[0] ?? allMembers[0];
 
   const statusMeta = {
-    online: { label: "Online", dot: "bg-[#1d7347]" },
-    focus: { label: "In focus", dot: "bg-[#d98a1b]" },
-    away: { label: "Away", dot: "bg-[#9ba69f]" },
+    online: { label: "You", dot: "bg-[#1d7347]" },
+    focus: { label: "Member", dot: "bg-[#d98a1b]" },
+    away: { label: "Invited", dot: "bg-[#9ba69f]" },
   };
 
   return (
@@ -478,21 +356,28 @@ export function TeamView({
             Team
           </h1>
           <p className="mt-1.5 text-muted-foreground">
-            {allMembers.length} workspace members ·{" "}
-            <span className="font-medium text-[var(--fy-text)]">
-              {onlineCount} online right now
-            </span>
+            {allMembers.length} workspace members
+            {invitedCount > 0 ? (
+              <>
+                {" "}·{" "}
+                <span className="font-medium text-[var(--fy-text)]">
+                  {invitedCount} invite{invitedCount === 1 ? "" : "s"} pending
+                </span>
+              </>
+            ) : null}
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onAddMember}
-          className="fy-primary fy-focus inline-flex h-11 items-center gap-2 rounded-full px-5 text-[14.5px] font-medium"
-        >
-          <UserPlus className="h-4 w-4" />
-          Add Member
-        </button>
+        {canAddMember ? (
+          <button
+            type="button"
+            onClick={onAddMember}
+            className="fy-primary fy-focus inline-flex h-11 items-center gap-2 rounded-full px-5 text-[14.5px] font-medium"
+          >
+            <UserPlus className="h-4 w-4" />
+            Add Member
+          </button>
+        ) : null}
       </div>
 
       {/* Department Filter Pills */}
@@ -519,6 +404,11 @@ export function TeamView({
       {/* Grid + Active Member Side Panel */}
       <div className="grid gap-4 xl:grid-cols-12">
         <div className="grid gap-3.5 sm:grid-cols-2 xl:col-span-8">
+          {filtered.length === 0 ? (
+            <p className="rounded-[20px] bg-card p-5 text-[14px] text-muted-foreground shadow-[var(--fy-shadow)]">
+              Nobody matches this filter yet.
+            </p>
+          ) : null}
           {filtered.map((m) => {
             const st = statusMeta[m.status];
             const isSelected = activeMember?.id === m.id;
@@ -644,14 +534,16 @@ export function TeamView({
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={onAddMember}
-              className="fy-ghost fy-focus mt-6 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full text-[13.5px] font-medium"
-            >
-              <Plus className="h-4 w-4" />
-              Invite another teammate
-            </button>
+            {canAddMember ? (
+              <button
+                type="button"
+                onClick={onAddMember}
+                className="fy-ghost fy-focus mt-6 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full text-[13.5px] font-medium"
+              >
+                <Plus className="h-4 w-4" />
+                Invite another teammate
+              </button>
+            ) : null}
           </aside>
         ) : null}
       </div>
@@ -696,10 +588,9 @@ const SHORTCUTS = [
 
 export function HelpView({
   q,
-  onToast,
 }: {
   q: string;
-  onToast: (msg: string) => void;
+  onToast?: (msg: string) => void;
 }) {
   const [topic, setTopic] = useState<HelpTopic>("All");
   const [openIdx, setOpenIdx] = useState<number>(0);
@@ -818,16 +709,15 @@ export function HelpView({
               custom domains.
             </p>
             <div className="mt-4 flex flex-wrap gap-2.5">
-              <button
-                type="button"
-                onClick={() => onToast("Support chat opened for Muhammad Bilal")}
-                className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-[13.5px] font-semibold text-[#0f291c] transition-opacity hover:opacity-90"
+              <a
+                href="mailto:hello@bilalworkfolio.me?subject=Milestone%20help"
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-[13.5px] font-semibold text-[#0f291c] no-underline transition-opacity hover:opacity-90"
               >
                 <MessageSquare className="h-4 w-4" />
-                Start chat
-              </button>
+                Email support
+              </a>
               <a
-                href="mailto:support@milestone.app"
+                href="mailto:hello@bilalworkfolio.me?subject=Milestone%20help"
                 className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 text-[13.5px] font-medium text-white no-underline hover:bg-white/20"
               >
                 <Mail className="h-4 w-4" />

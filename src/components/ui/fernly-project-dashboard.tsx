@@ -5,7 +5,14 @@
  * Full Fernly app, all 7 pages: https://codeandchill.store/templates/fernly?utm_source=21st&utm_medium=code
  */
 import { useRouter } from "next/navigation";
-import { AnalyticsView, HelpView, TeamView } from "./milestone-extra-views";
+import {
+  AnalyticsView,
+  HelpView,
+  TeamView,
+  type AnalyticsData,
+  type Contributor,
+  type Teammate,
+} from "./milestone-extra-views";
 import {
   useEffect,
   useId,
@@ -41,10 +48,14 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  Briefcase,
   ChartNoAxesColumn,
+  CheckCircle2,
   Clock,
+  CreditCard,
   Ellipsis,
   Flag,
+  History,
   LayoutDashboard,
   LifeBuoy,
   Lock,
@@ -55,6 +66,7 @@ import {
   Pause,
   Play,
   Plus,
+  Receipt,
   Search,
   Settings,
   Square,
@@ -104,6 +116,8 @@ interface Project {
   name: string;
   due: number;
   pico: Pico;
+  href?: string;
+  clientId?: string;
 }
 
 interface Member {
@@ -134,91 +148,50 @@ interface Notice {
   view: View;
 }
 
+export interface Stats {
+  total: number;
+  ended: number;
+  running: number;
+  pending: number;
+}
+
 export interface FernlyDashboardProps {
-  /** Starting accent. Every other shade is mixed from it; Settings > Appearance can change it live. */
   accent?: string;
-  /** Workspace name in the sidebar and in the signed-in email. */
   workspaceName?: string;
-  /** Signed-in user, shown in the top bar and as the owner of "My tasks". */
   userName?: string;
-  /** Optional profile photo URL for the signed-in user. */
+  userEmail?: string;
+  userRole?: string;
   userAvatar?: string;
-  /** Starting theme. Settings and the top-bar toggle own it after that; a later change from the parent still applies. */
   theme?: Theme;
   className?: string;
+  /** Real workspace data from the server. Empty means a fresh workspace. */
+  clients?: { id: string; name: string }[];
+  initialTasks?: Task[];
+  initialProjects?: Project[];
+  initialTeam?: Member[];
+  people?: Person[];
+  stats?: Stats;
+  weekBars?: WeekBar[];
+  events?: CalEvent[];
+  notices?: Notice[];
+  analytics?: AnalyticsData;
+  contributors?: Contributor[];
+  heatmap?: number[];
+  teammates?: Teammate[];
+  profileBio?: string;
+  profileTimezone?: string;
+  notifications?: boolean[];
+  weekStart?: 0 | 1;
+  trackerAccumulatedSeconds?: number;
+  trackerRunningSince?: string | null;
+  canManage?: boolean;
+  canInvite?: boolean;
+  nextReminder?: { title: string; detail: string } | null;
 }
 
 /* ------------------------------------------------------------------- data */
 
 const ME = "tm";
-
-const PEOPLE: Person[] = [
-  { id: "tm", name: "Noah Castell", tint: "#f4c9b4" },
-  { id: "ad", name: "Priya Raman", tint: "#f6c6c2" },
-  { id: "ea", name: "Mateo Silva", tint: "#cdeccf" },
-  { id: "io", name: "Hana Kobayashi", tint: "#cfd6f7" },
-  { id: "do", name: "Owen Mercer", tint: "#f5dfb5" },
-  { id: "ss", name: "Sofia Sato", tint: "#e5d3f5" },
-  { id: "mk", name: "Maya Kovac", tint: "#c9ebf0" },
-  { id: "lr", name: "Liam Reyes", tint: "#fde2c4" },
-  { id: "nb", name: "Nadia Bello", tint: "#d8eccb" },
-];
-
-const SEED_TASKS: Task[] = [
-  { id: "t1", title: "Design login & sign-up screens", tag: "Design", pri: "high", status: "progress", due: 2, who: ["ad", "mk"], prog: 0.6, notes: 4 },
-  { id: "t2", title: "Passkey sign-in", tag: "Backend", pri: "high", status: "progress", due: 3, who: ["ea", "tm"], prog: 0.45, notes: 7 },
-  { id: "t3", title: "Saved filters for projects", tag: "Frontend", pri: "med", status: "todo", due: 6, who: ["io"], prog: 0, notes: 2 },
-  { id: "t4", title: "Marketing site refresh", tag: "Frontend", pri: "med", status: "progress", due: 4, who: ["do", "io"], prog: 0.7, notes: 3 },
-  { id: "t5", title: "Write API endpoint docs", tag: "Backend", pri: "low", status: "todo", due: 9, who: ["ea"], prog: 0, notes: 1 },
-  { id: "t6", title: "Safari & Firefox regression pass", tag: "QA", pri: "med", status: "review", due: 1, who: ["ss"], prog: 0.9, notes: 5 },
-  { id: "t7", title: "Onboarding email sequence", tag: "Marketing", pri: "low", status: "todo", due: 12, who: ["lr", "nb"], prog: 0, notes: 0 },
-  { id: "t8", title: "Monorepo cleanup", tag: "Backend", pri: "low", status: "done", due: -2, who: ["ad"], prog: 1, notes: 2 },
-  { id: "t9", title: "Brand illustration set", tag: "Design", pri: "med", status: "review", due: 2, who: ["mk", "tm"], prog: 0.85, notes: 6 },
-  { id: "t10", title: "Cut LCP under 2 seconds", tag: "Frontend", pri: "high", status: "todo", due: 5, who: ["do"], prog: 0, notes: 3 },
-  { id: "t11", title: "Q4 launch announcement", tag: "Marketing", pri: "med", status: "progress", due: 8, who: ["nb"], prog: 0.3, notes: 1 },
-  { id: "t12", title: "Dashboard analytics widgets", tag: "Frontend", pri: "high", status: "done", due: -1, who: ["io", "ad"], prog: 1, notes: 9 },
-  { id: "t13", title: "Kickoff with Halcyon Labs", tag: "Marketing", pri: "med", status: "done", due: -3, who: ["tm", "lr"], prog: 1, notes: 4 },
-];
-
-const SEED_PROJECTS: Project[] = [
-  { id: "p1", name: "Payments API v2", due: 8, pico: "api" },
-  { id: "p2", name: "Mobile Onboarding", due: 12, pico: "flow" },
-  { id: "p3", name: "Design System Audit", due: 15, pico: "dash" },
-  { id: "p4", name: "Search Revamp", due: 20, pico: "speed" },
-  { id: "p5", name: "Q4 Launch Site", due: 22, pico: "qa" },
-];
-
-const SEED_TEAM: Member[] = [
-  { id: "m1", name: "Priya Raman", tint: "#f6c6c2", task: "Design System Tokens", state: "done" },
-  { id: "m2", name: "Mateo Silva", tint: "#cdeccf", task: "Passkey Sign-in", state: "prog" },
-  { id: "m3", name: "Hana Kobayashi", tint: "#cfd6f7", task: "Saved Filters for Projects", state: "pend" },
-  { id: "m4", name: "Owen Mercer", tint: "#f5dfb5", task: "Marketing Site Refresh", state: "prog" },
-];
-
-const EVENTS: CalEvent[] = [
-  { d: 0, from: "10:00", to: "10:30", title: "Daily stand-up", kind: "team", who: ["ea", "io", "do"] },
-  { d: 0, from: "14:00", to: "16:00", title: "Check-in with Halcyon Labs", kind: "meeting", who: ["tm", "lr"] },
-  { d: 1, from: "11:00", to: "12:00", title: "Design review: auth flow", kind: "review", who: ["ad", "mk", "tm"] },
-  { d: 1, from: "17:00", to: "17:30", title: "Regression sign-off", kind: "deadline", who: ["ss"] },
-  { d: 2, from: "09:30", to: "10:30", title: "Sprint planning", kind: "team", who: ["tm", "ea", "do", "io"] },
-  { d: 3, from: "15:00", to: "16:00", title: "Passkey demo", kind: "review", who: ["ea", "tm"] },
-  { d: 5, from: "13:00", to: "14:00", title: "Lunch & learn: Web Vitals", kind: "social", who: ["do", "io", "ss"] },
-  { d: 6, from: "10:00", to: "11:00", title: "Search feature handoff", kind: "review", who: ["io", "ad"] },
-  { d: 8, from: "16:00", to: "17:00", title: "Launch announcement due", kind: "deadline", who: ["nb", "lr"] },
-  { d: 9, from: "11:00", to: "12:00", title: "Investor update", kind: "meeting", who: ["tm"] },
-  { d: 12, from: "14:00", to: "15:00", title: "Retro + team lunch", kind: "social", who: ["tm", "ad", "ea", "io", "do"] },
-  { d: -2, from: "10:00", to: "11:00", title: "Monorepo cleanup review", kind: "review", who: ["ad", "ea"] },
-  { d: -3, from: "15:00", to: "16:00", title: "Halcyon Labs kickoff", kind: "meeting", who: ["tm", "lr"] },
-  { d: -6, from: "09:00", to: "17:00", title: "Design sprint", kind: "team", who: ["ad", "mk"] },
-  { d: 15, from: "10:00", to: "12:00", title: "Quarterly planning", kind: "meeting", who: ["tm", "lr", "ea"] },
-  { d: 19, from: "12:00", to: "13:00", title: "Regression pass due", kind: "deadline", who: ["ss"] },
-];
-
-const NOTICES: Notice[] = [
-  { id: "n1", who: "ea", verb: "moved", what: "Passkey sign-in", tail: "to In progress", ago: "5m", unread: true, view: "tasks" },
-  { id: "n2", who: "ss", verb: "commented on", what: "Safari & Firefox regression pass", tail: "", ago: "32m", unread: true, view: "tasks" },
-  { id: "n3", who: "ad", verb: "booked", what: "Design review: auth flow", tail: "for tomorrow", ago: "1h", unread: true, view: "calendar" },
-];
 
 const STATUSES: { id: Status; label: string; dot: string }[] = [
   { id: "todo", label: "To do", dot: "var(--fy-hatch)" },
@@ -232,15 +205,12 @@ const PRI_LABEL: Record<Pri, string> = { high: "High", med: "Medium", low: "Low"
 const TAGS: Tag[] = ["Design", "Backend", "Frontend", "QA", "Marketing"];
 const TINTS = ["#f6c6c2", "#cdeccf", "#cfd6f7", "#f5dfb5", "#e5d3f5", "#c9ebf0"];
 
-const BARS: { d: string; full: string; v: number; kind: "plan" | "mid" | "light" | "dark" }[] = [
-  { d: "S", full: "Sunday", v: 60, kind: "plan" },
-  { d: "M", full: "Monday", v: 86, kind: "mid" },
-  { d: "T", full: "Tuesday", v: 74, kind: "light" },
-  { d: "W", full: "Wednesday", v: 96, kind: "dark" },
-  { d: "T", full: "Thursday", v: 95, kind: "plan" },
-  { d: "F", full: "Friday", v: 70, kind: "plan" },
-  { d: "S", full: "Saturday", v: 85, kind: "plan" },
-];
+export interface WeekBar {
+  d: string;
+  full: string;
+  v: number;
+  kind: "plan" | "mid" | "light" | "dark";
+}
 
 interface NavItem {
   id: View;
@@ -271,6 +241,23 @@ const NAV_GROUPS: { id: string; label: string; items: NavItem[] }[] = [
   },
 ];
 const NAV: NavItem[] = NAV_GROUPS.flatMap((g) => g.items);
+
+interface PortalLink {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  teamOnly?: boolean;
+}
+
+const PORTAL_LINKS: PortalLink[] = [
+  { href: "/projects", label: "Projects", icon: Briefcase },
+  { href: "/clients", label: "Clients", icon: Users, teamOnly: true },
+  { href: "/approvals", label: "Approvals", icon: CheckCircle2 },
+  { href: "/invoices", label: "Invoices", icon: Receipt },
+  { href: "/billing", label: "Billing and plan", icon: CreditCard, teamOnly: true },
+  { href: "/team", label: "Team and invites", icon: UserPlus, teamOnly: true },
+  { href: "/activity", label: "Activity", icon: History },
+];
 
 const FULL: Record<FullView, { title: string; sub: string; points: string[] }> = {
   analytics: {
@@ -724,13 +711,6 @@ function Seg<T extends string>({ options, value, onChange, label, id }: { option
 
 /* ----------------------------------------------------------- dashboard view */
 
-interface Stats {
-  total: number;
-  ended: number;
-  running: number;
-  pending: number;
-}
-
 function StatCard({ title, value, note, trend, hero, area, onOpen }: { title: string; value: number; note: string; trend?: number; hero?: boolean; area: string; onOpen: () => void }) {
   return (
     <Card as="article" area={area} className={`fy-stat-card flex min-h-[104px] flex-col xl:min-h-[108px] ${hero ? "fy-hero" : ""}`}>
@@ -765,11 +745,11 @@ function StatCard({ title, value, note, trend, hero, area, onOpen }: { title: st
   );
 }
 
-function BarsCard() {
+function BarsCard({ bars }: { bars: WeekBar[] }) {
   const cardRef = useRef<HTMLElement | null>(null);
   const barRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const tipRef = useRef<HTMLDivElement | null>(null);
-  const [sel, setSel] = useState(2);
+  const [sel, setSel] = useState(Math.max(0, bars.length - 1));
   const [pos, setPos] = useState({ x: 0, y: 0 });
   const [ready, setReady] = useState(false);
   const id = useId();
@@ -797,7 +777,7 @@ function BarsCard() {
     return () => window.clearTimeout(t);
   }, []);
 
-  const b = BARS[sel];
+  const b = bars[sel] ?? { d: "", full: "No data", v: 0, kind: "plan" as const };
   return (
     <motion.section
       ref={(el: HTMLElement | null) => {
@@ -809,16 +789,16 @@ function BarsCard() {
       className="relative flex min-h-0 min-w-0 flex-col rounded-[20px] bg-card p-4 shadow-[var(--fy-shadow)]"
     >
       <CardTitle id={`${id}-h`}>Project Analytics</CardTitle>
-      <p className="sr-only">Daily goal completion this week. Hatched bars are planned days with nothing logged yet.</p>
+      <p className="sr-only">Tasks completed each day over the last seven days, scaled to the busiest day.</p>
       <ol className="mt-3 grid min-h-[140px] flex-1 grid-cols-7 gap-3 sm:gap-4 xl:min-h-0">
-        {BARS.map((bar, i) => (
+        {bars.map((bar, i) => (
           <li key={bar.full} className="grid min-w-0 grid-rows-[1fr_auto] gap-2">
             <button
               ref={(el) => {
                 barRefs.current[i] = el;
               }}
               type="button"
-              aria-label={`${bar.full}, ${bar.kind === "plan" ? "planned" : "complete"} ${bar.v}%`}
+              aria-label={`${bar.full}, ${bar.v}% of the busiest day`}
               aria-pressed={sel === i}
               onPointerEnter={() => setSel(i)}
               onFocus={() => setSel(i)}
@@ -916,14 +896,16 @@ interface DashProps {
   today: Date;
   elapsed: number;
   running: boolean;
-  meetingFor: number | null;
+  weekBars: WeekBar[];
+  nextReminder: { title: string; detail: string } | null;
+  canManage: boolean;
+  canInvite: boolean;
   onTracker: (a: "toggle" | "stop") => void;
-  onMeeting: () => void;
   onDialog: (k: DialogKind) => void;
   onGo: (v: View) => void;
 }
 
-function DashboardView({ q, stats, projects, team, today, elapsed, running, meetingFor, onTracker, onMeeting, onDialog, onGo }: DashProps) {
+function DashboardView({ q, stats, projects, team, today, elapsed, running, weekBars, nextReminder, canManage, canInvite, onTracker, onDialog, onGo }: DashProps) {
   const reduce = useReducedMotion();
   const plist = projects.filter((p) => !q || p.name.toLowerCase().includes(q));
   const tlist = team.filter((m) => !q || `${m.name} ${m.task}`.toLowerCase().includes(q));
@@ -933,49 +915,48 @@ function DashboardView({ q, stats, projects, team, today, elapsed, running, meet
   return (
     <>
       <ViewHead title="Dashboard" sub="Everything your team is shipping, in one calm place." id="fy-h-dashboard">
-        <Magnetic className="fy-primary" onClick={() => onDialog("project")}>
-          <Plus className="h-5 w-5" />
-          Add Project
-        </Magnetic>
-        <Magnetic className="fy-ghost" onClick={() => onDialog("member")}>
-          <UserPlus className="h-5 w-5" />
-          Add Member
-        </Magnetic>
+        {canManage ? (
+          <Magnetic className="fy-primary" onClick={() => onDialog("project")}>
+            <Plus className="h-5 w-5" />
+            Add Project
+          </Magnetic>
+        ) : null}
+        {canInvite ? (
+          <Magnetic className="fy-ghost" onClick={() => onDialog("member")}>
+            <UserPlus className="h-5 w-5" />
+            Add Member
+          </Magnetic>
+        ) : null}
       </ViewHead>
 
       <div className="fy-grid">
-        <StatCard area="s1" hero title="Total Projects" value={stats.total} trend={5} note="Increased from last month" onOpen={() => onGo("tasks")} />
-        <StatCard area="s2" title="Ended Projects" value={stats.ended} trend={6} note="Increased from last month" onOpen={() => onGo("tasks")} />
-        <StatCard area="s3" title="Running Projects" value={stats.running} trend={2} note="Increased from last month" onOpen={() => onGo("tasks")} />
-        <StatCard area="s4" title="Pending Projects" value={stats.pending} note="Awaiting review" onOpen={() => onGo("tasks")} />
+        <StatCard area="s1" hero title="Total Projects" value={stats.total} note="In this workspace" onOpen={() => onGo("tasks")} />
+        <StatCard area="s2" title="Ended Projects" value={stats.ended} note="All deliverables approved" onOpen={() => onGo("tasks")} />
+        <StatCard area="s3" title="Running Projects" value={stats.running} note="Work in progress" onOpen={() => onGo("tasks")} />
+        <StatCard area="s4" title="Pending Projects" value={stats.pending} note="Not started yet" onOpen={() => onGo("tasks")} />
 
-        <BarsCard />
+        <BarsCard bars={weekBars} />
 
         <Card area="re" className="flex flex-col" label="Reminders">
           <CardTitle>Reminders</CardTitle>
-          <p className="mt-5 text-[21px] font-semibold leading-[1.15] tracking-[-0.025em] text-[var(--fy-text)] xl:text-[22px]">Check-in with Halcyon Labs</p>
-          <p className="mb-5 mt-2 text-[14px] text-muted-foreground">
-            Time : <time dateTime="14:00">02.00 pm</time> - <time dateTime="16:00">04.00 pm</time>
-          </p>
+          {nextReminder ? (
+            <>
+              <p className="mt-5 text-[21px] font-semibold leading-[1.15] tracking-[-0.025em] text-[var(--fy-text)] xl:text-[22px]">{nextReminder.title}</p>
+              <p className="mb-5 mt-2 text-[14px] text-muted-foreground">{nextReminder.detail}</p>
+            </>
+          ) : (
+            <>
+              <p className="mt-5 text-[21px] font-semibold leading-[1.15] tracking-[-0.025em] text-[var(--fy-text)] xl:text-[22px]">Nothing due soon</p>
+              <p className="mb-5 mt-2 text-[14px] text-muted-foreground">Project, milestone, task and invoice dates will show up here.</p>
+            </>
+          )}
           <button
             type="button"
-            aria-pressed={meetingFor !== null}
-            onClick={onMeeting}
-            className={`fy-focus mt-auto inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-full text-[15px] font-medium text-[#f2f8f4] ${
-              meetingFor !== null ? "bg-[linear-gradient(180deg,#d24b4b,#9f2525)]" : "fy-primary"
-            }`}
+            onClick={() => onGo("calendar")}
+            className="fy-primary fy-focus mt-auto inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-full text-[15px] font-medium text-[#f2f8f4]"
           >
-            {meetingFor !== null ? (
-              <motion.span
-                aria-hidden="true"
-                className="h-[9px] w-[9px] rounded-full bg-white"
-                animate={reduce ? undefined : { scale: [1, 0.6], opacity: [1, 0.4] }}
-                transition={{ duration: 0.7, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" }}
-              />
-            ) : (
-              <Video className="h-5 w-5" fill="currentColor" strokeWidth={0} />
-            )}
-            {meetingFor !== null ? `Leave Meeting · ${ms(meetingFor)}` : "Start Meeting"}
+            <CalendarDays className="h-5 w-5" />
+            Open calendar
           </button>
         </Card>
 
@@ -983,9 +964,11 @@ function DashboardView({ q, stats, projects, team, today, elapsed, running, meet
           <Card area="pr" className="fy-grow flex flex-col" label="Projects">
             <div className="flex items-center justify-between gap-3">
               <CardTitle>Projects</CardTitle>
-              <Chip icon={Plus} onClick={() => onDialog("project")}>
-                New
-              </Chip>
+              {canManage ? (
+                <Chip icon={Plus} onClick={() => onDialog("project")}>
+                  New
+                </Chip>
+              ) : null}
             </div>
             <ul className="fy-scroll mt-4 grid max-h-[244px] gap-3.5 overflow-y-auto overscroll-contain pr-1">
               <AnimatePresence initial={false}>
@@ -1001,7 +984,13 @@ function DashboardView({ q, stats, projects, team, today, elapsed, running, meet
                     <span aria-hidden="true" className={`fy-pico fy-pico-${p.pico}`} />
                     <span className="min-w-0">
                       <span className="block truncate text-[15px] font-medium leading-[1.3]">
-                        <Highlight text={p.name} q={q} />
+                        {p.href ? (
+                          <a href={p.href} className="text-inherit no-underline hover:underline">
+                            <Highlight text={p.name} q={q} />
+                          </a>
+                        ) : (
+                          <Highlight text={p.name} q={q} />
+                        )}
                       </span>
                       <span className="block text-xs text-[var(--fy-faint)]">
                         Due date: <time dateTime={iso(dayOffset(today, p.due))}>{fmtLong.format(dayOffset(today, p.due))}</time>
@@ -1011,7 +1000,7 @@ function DashboardView({ q, stats, projects, team, today, elapsed, running, meet
                 ))}
               </AnimatePresence>
             </ul>
-            {plist.length === 0 ? <p className="mt-3 text-[13.5px] text-[var(--fy-faint)]">No projects match your search.</p> : null}
+            {plist.length === 0 ? <p className="mt-3 text-[13.5px] text-[var(--fy-faint)]">{q ? "No projects match your search." : "No projects yet. Add a client, then your first project."}</p> : null}
           </Card>
 
           <motion.section variants={cardV} style={{ gridArea: "tr" }} aria-label="Time tracker" className="fy-swirl flex min-h-[156px] flex-col rounded-[20px] p-4 shadow-[var(--fy-shadow)]">
@@ -1062,9 +1051,11 @@ function DashboardView({ q, stats, projects, team, today, elapsed, running, meet
         <Card area="tm" label="Team collaboration">
           <div className="flex items-center justify-between gap-3">
             <CardTitle>Team Collaboration</CardTitle>
-            <Chip icon={Plus} onClick={() => onDialog("member")}>
-              Add Member
-            </Chip>
+            {canInvite ? (
+              <Chip icon={Plus} onClick={() => onDialog("member")}>
+                Add Member
+              </Chip>
+            ) : null}
           </div>
           <ul className="mt-2.5 grid gap-1.5">
             <AnimatePresence initial={false}>
@@ -1084,7 +1075,7 @@ function DashboardView({ q, stats, projects, team, today, elapsed, running, meet
               ))}
             </AnimatePresence>
           </ul>
-          {tlist.length === 0 ? <p className="mt-3 text-[13.5px] text-[var(--fy-faint)]">No teammates match your search.</p> : null}
+          {tlist.length === 0 ? <p className="mt-3 text-[13.5px] text-[var(--fy-faint)]">{q ? "No teammates match your search." : "Just you so far. Invite a teammate or client when you are ready."}</p> : null}
         </Card>
 
         <Card area="pg" className="flex flex-col" label="Project progress">
@@ -1300,6 +1291,7 @@ function TasksView({
   fresh,
   onDialog,
   onToast,
+  onTaskMove,
 }: {
   q: string;
   tasks: Task[];
@@ -1309,6 +1301,7 @@ function TasksView({
   fresh: Set<string>;
   onDialog: (k: DialogKind) => void;
   onToast: (m: string) => void;
+  onTaskMove: (id: string, status: Status, progress: number) => void;
 }) {
   const reduce = useReducedMotion();
   const [filter, setFilter] = useState<TaskFilter>("all");
@@ -1351,6 +1344,9 @@ function TasksView({
       }),
     );
     if (to !== from) {
+      const prog =
+        to === "done" ? 1 : to !== "todo" && t.prog === 0 ? 0.15 : from === "done" ? 0.8 : t.prog;
+      onTaskMove(id, to, prog);
       const label = STATUSES.find((s) => s.id === to)?.label ?? to;
       setLive(`Moved ${t.title} to ${label}`);
       if (to === "done") {
@@ -1553,7 +1549,7 @@ function TasksView({
 
 /* ------------------------------------------------------------- calendar view */
 
-function CalendarView({ q, people, today, weekStart }: { q: string; people: Person[]; today: Date; weekStart: 0 | 1 }) {
+function CalendarView({ q, people, today, weekStart, events }: { q: string; people: Person[]; today: Date; weekStart: 0 | 1; events: CalEvent[] }) {
   const todayIso = iso(today);
   const [month, setMonth] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1, 12));
   const [dir, setDir] = useState(1);
@@ -1563,10 +1559,10 @@ function CalendarView({ q, people, today, weekStart }: { q: string; people: Pers
 
   const byDay = useMemo(() => {
     const m: Record<string, CalEvent[]> = {};
-    for (const e of EVENTS) (m[iso(dayOffset(today, e.d))] ??= []).push(e);
+    for (const e of events) (m[iso(dayOffset(today, e.d))] ??= []).push(e);
     for (const l of Object.values(m)) l.sort((a, b) => a.from.localeCompare(b.from));
     return m;
-  }, [today]);
+  }, [today, events]);
 
   const lead = (month.getDay() - weekStart + 7) % 7;
   const dim = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
@@ -1612,14 +1608,14 @@ function CalendarView({ q, people, today, weekStart }: { q: string; people: Pers
 
   const selDate = parseIso(sel);
   const agenda = byDay[sel] ?? [];
-  const upcoming = EVENTS.filter((e) => e.d >= 0 && (!q || e.title.toLowerCase().includes(q)))
+  const upcoming = events.filter((e) => e.d >= 0 && (!q || e.title.toLowerCase().includes(q)))
     .sort((a, b) => a.d - b.d || a.from.localeCompare(b.from))
     .slice(0, 5);
   const dow = Array.from({ length: 7 }, (_, i) => fmtDowShort.format(new Date(2026, 0, 4 + weekStart + i)));
 
   return (
     <>
-      <ViewHead title="Calendar" sub="Meetings, reviews and deadlines across the team." id="fy-h-calendar">
+      <ViewHead title="Calendar" sub="Project, milestone, task and invoice dates across the workspace." id="fy-h-calendar">
         <Magnetic className="fy-ghost" onClick={() => goto(todayIso)}>
           <CalendarDays className="h-5 w-5" />
           Today
@@ -1806,14 +1802,17 @@ function CalendarView({ q, people, today, weekStart }: { q: string; people: Pers
 interface Field {
   name: string;
   label: string;
-  type: "text" | "date" | "select";
+  type: "text" | "date" | "select" | "email";
   value: string;
-  options?: string[];
+  options?: { label: string; value: string }[];
   min?: string;
+  required?: boolean;
 }
 
-function Dialog({ title, fields, submit, onClose, onSubmit }: { title: string; fields: Field[]; submit: string; onClose: () => void; onSubmit: (v: Record<string, string>) => void }) {
+function Dialog({ title, fields, submit, onClose, onSubmit }: { title: string; fields: Field[]; submit: string; onClose: () => void; onSubmit: (v: Record<string, string>) => Promise<string | null> }) {
   const [vals, setVals] = useState<Record<string, string>>(() => Object.fromEntries(fields.map((f) => [f.name, f.value])));
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   const boxRef = useRef<HTMLFormElement | null>(null);
   const id = useId();
   useEffect(() => {
@@ -1840,10 +1839,15 @@ function Dialog({ title, fields, submit, onClose, onSubmit }: { title: string; f
       prev?.focus?.();
     };
   }, [onClose]);
-  const send = (e: FormEvent) => {
+  const send = async (e: FormEvent) => {
     e.preventDefault();
+    if (busy) return;
     if (!vals[fields[0].name]?.trim()) return;
-    onSubmit(vals);
+    setBusy(true);
+    setError("");
+    const problem = await onSubmit(vals);
+    setBusy(false);
+    if (problem) setError(problem);
   };
   const inputCls =
     "h-12 w-full rounded-xl border-[1.5px] border-border bg-muted px-3.5 text-[15px] text-foreground outline-none transition-[border-color,box-shadow] focus-visible:border-[var(--fy-600)] focus-visible:shadow-[0_0_0_3px_color-mix(in_srgb,var(--fy-600)_20%,transparent)]";
@@ -1876,17 +1880,17 @@ function Dialog({ title, fields, submit, onClose, onSubmit }: { title: string; f
             {f.type === "select" ? (
               <select value={vals[f.name]} onChange={(e) => setVals((v) => ({ ...v, [f.name]: e.target.value }))} className={inputCls}>
                 {f.options?.map((o) => (
-                  <option key={o} value={o}>
-                    {o}
+                  <option key={o.value} value={o.value}>
+                    {o.label}
                   </option>
                 ))}
               </select>
             ) : (
               <input
                 type={f.type}
-                required={f.type === "date" || f === fields[0]}
+                required={f.required ?? (f.type === "date" || f === fields[0])}
                 min={f.min}
-                maxLength={60}
+                maxLength={160}
                 value={vals[f.name]}
                 onChange={(e) => setVals((v) => ({ ...v, [f.name]: e.target.value }))}
                 className={inputCls}
@@ -1894,12 +1898,17 @@ function Dialog({ title, fields, submit, onClose, onSubmit }: { title: string; f
             )}
           </label>
         ))}
+        {error ? (
+          <p role="alert" className="rounded-xl bg-[var(--fy-rose-bg)] px-3.5 py-2.5 text-[13.5px] font-medium text-[var(--fy-rose)]">
+            {error}
+          </p>
+        ) : null}
         <div className="mt-1.5 flex justify-end gap-2.5">
-          <button type="button" onClick={onClose} className="fy-ghost fy-focus h-11 rounded-full px-5 text-[15px] font-medium">
+          <button type="button" onClick={onClose} disabled={busy} className="fy-ghost fy-focus h-11 rounded-full px-5 text-[15px] font-medium disabled:opacity-50">
             Cancel
           </button>
-          <button type="submit" className="fy-primary fy-focus h-11 rounded-full px-5 text-[15px] font-medium">
-            {submit}
+          <button type="submit" disabled={busy} className="fy-primary fy-focus h-11 rounded-full px-5 text-[15px] font-medium disabled:opacity-60">
+            {busy ? "Saving..." : submit}
           </button>
         </div>
       </motion.form>
@@ -1932,14 +1941,27 @@ const ACCENTS: { id: string; label: string; hex: string }[] = [
   { id: "#b1491d", label: "Ember", hex: "#b1491d" },
 ];
 
-const TZS = ["GMT+7 · Jakarta", "GMT+0 · London", "GMT+1 · Lagos", "GMT−5 · New York"];
+const TZS = [
+  "Asia/Karachi",
+  "UTC",
+  "Europe/London",
+  "Europe/Berlin",
+  "Asia/Dubai",
+  "Asia/Kolkata",
+  "Asia/Singapore",
+  "Australia/Sydney",
+  "America/New_York",
+  "America/Chicago",
+  "America/Denver",
+  "America/Los_Angeles",
+];
 
 const SWITCHES: { t: string; d: string }[] = [
   { t: "Task assigned to me", d: "When someone hands you a task or adds you to one." },
   { t: "Mentions & comments", d: "Replies and @mentions on tasks you follow." },
   { t: "Meeting reminders", d: "Ten minutes before anything on your calendar." },
   { t: "Weekly digest", d: "A Monday summary of what shipped and what slipped." },
-  { t: "Product updates", d: "New features in Fernly, at most once a month." },
+  { t: "Product updates", d: "New features in Milestone, at most once a month." },
 ];
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -2055,23 +2077,26 @@ interface SettingsProps {
   onWeekStart: (w: 0 | 1) => void;
   profile: Profile;
   userAvatar?: string;
-  onProfile: (p: Profile) => void;
+  notifications: boolean[];
+  onNotifications: (next: boolean[]) => void;
+  onProfile: (p: Profile) => Promise<string | null>;
   onLogout: () => void;
   loggingOut: boolean;
   onToast: (msg: string) => void;
 }
 
-function SettingsView({ theme, onTheme, accent, onAccent, weekStart, onWeekStart, profile, userAvatar, onProfile, onLogout, loggingOut, onToast }: SettingsProps) {
+function SettingsView({ theme, onTheme, accent, onAccent, weekStart, onWeekStart, profile, userAvatar, notifications, onNotifications, onProfile, onLogout, loggingOut, onToast }: SettingsProps) {
   const [tab, setTab] = useState<SetTab>("profile");
   const [draft, setDraft] = useState<Profile>(profile);
   const [errs, setErrs] = useState<{ name?: string; email?: string }>({});
   const [saved, setSaved] = useState(false);
-  const [sw, setSw] = useState<boolean[]>([true, true, true, false, false]);
+  const [sw, setSw] = useState<boolean[]>(notifications);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const formRef = useRef<HTMLFormElement | null>(null);
   const uid = useId();
 
   useEffect(() => setDraft(profile), [profile]);
+  useEffect(() => setSw(notifications), [notifications]);
   useEffect(() => {
     if (!saved) return;
     const t = window.setTimeout(() => setSaved(false), 1600);
@@ -2094,7 +2119,7 @@ function SettingsView({ theme, onTheme, accent, onAccent, weekStart, onWeekStart
     if (k === "name" || k === "email") setErrs((e) => ({ ...e, [k]: undefined }));
   };
 
-  const save = (e: FormEvent) => {
+  const save = async (e: FormEvent) => {
     e.preventDefault();
     const name = draft.name.trim();
     const email = draft.email.trim();
@@ -2104,7 +2129,11 @@ function SettingsView({ theme, onTheme, accent, onAccent, weekStart, onWeekStart
       formRef.current?.querySelector<HTMLInputElement>(next.name ? "[name=name]" : "[name=email]")?.focus();
       return;
     }
-    onProfile({ ...draft, name, email });
+    const problem = await onProfile({ ...draft, name, email });
+    if (problem) {
+      onToast(problem);
+      return;
+    }
     setSaved(true);
     onToast("Profile saved");
   };
@@ -2181,13 +2210,15 @@ function SettingsView({ theme, onTheme, accent, onAccent, weekStart, onWeekStart
                     </label>
                     <label className={labelCls}>
                       Role
-                      <input name="role" value={draft.role} maxLength={40} autoComplete="organization-title" onChange={(e) => set("role", e.target.value)} className={inputCls} />
+                      <input name="role" value={draft.role} readOnly aria-readonly="true" className={`${inputCls} opacity-70`} />
                     </label>
                     <label className={labelCls}>
                       Time zone
                       <select name="tz" value={draft.tz} onChange={(e) => set("tz", e.target.value)} className={inputCls}>
-                        {TZS.map((z) => (
-                          <option key={z}>{z}</option>
+                        {(TZS.includes(draft.tz) ? TZS : [draft.tz, ...TZS]).map((z) => (
+                          <option key={z} value={z}>
+                            {z}
+                          </option>
                         ))}
                       </select>
                     </label>
@@ -2246,7 +2277,9 @@ function SettingsView({ theme, onTheme, accent, onAccent, weekStart, onWeekStart
                         label={s.t}
                         desc={s.d}
                         onToggle={() => {
-                          setSw((a) => a.map((v, j) => (j === i ? !v : v)));
+                          const next = sw.map((v, j) => (j === i ? !v : v));
+                          setSw(next);
+                          onNotifications(next);
                           onToast(`${s.t} ${sw[i] ? "off" : "on"}`);
                         }}
                       />
@@ -2259,6 +2292,15 @@ function SettingsView({ theme, onTheme, accent, onAccent, weekStart, onWeekStart
                     <h2 className="text-[20px] font-semibold tracking-[-0.02em]">Appearance</h2>
                     <p className="mt-0.5 text-[14px] text-muted-foreground">Choose the accent color and calendar preferences for your workspace.</p>
                   </div>
+                  <Radios<Theme>
+                    label="Theme"
+                    value={theme}
+                    onChange={onTheme}
+                    options={[
+                      { id: "light", label: "Light" },
+                      { id: "dark", label: "Dark" },
+                    ]}
+                  />
                   <Radios<string> label="Accent" value={accent} onChange={onAccent} options={ACCENTS} />
                   <Radios<"0" | "1">
                     label="Week starts on"
@@ -2480,6 +2522,7 @@ function Sidebar({
   sprintPct,
   collapsed,
   onToggle,
+  canManage,
 }: {
   view: View;
   onGo: (v: View) => void;
@@ -2488,6 +2531,7 @@ function Sidebar({
   sprintPct: number;
   collapsed: boolean;
   onToggle: () => void;
+  canManage: boolean;
 }) {
   const reduce = useReducedMotion();
   const [scope, run] = useAnimate<HTMLSpanElement>();
@@ -2614,12 +2658,39 @@ function Sidebar({
         ))}
       </div>
 
+      <nav aria-label="Client portal" className={collapsed ? "mt-3" : "mt-5"}>
+        {!collapsed ? (
+          <p className="px-6 pb-2.5 text-xs font-medium uppercase tracking-[0.06em] text-[var(--fy-faint)]">
+            Client portal
+          </p>
+        ) : null}
+        <ul className={collapsed ? "grid gap-1" : ""}>
+          {PORTAL_LINKS.filter((l) => canManage || !l.teamOnly).map((l) => {
+            const Icon = l.icon;
+            return (
+              <li key={l.href}>
+                <a
+                  href={l.href}
+                  title={collapsed ? l.label : undefined}
+                  className={`fy-focus-in flex w-full items-center text-muted-foreground no-underline transition-colors duration-200 hover:text-foreground ${
+                    collapsed ? "h-11 justify-center px-0" : "gap-3.5 px-6 py-2.5 text-left text-base"
+                  }`}
+                >
+                  <Icon className="h-[21px] w-[21px] flex-none" strokeWidth={1.7} />
+                  {!collapsed ? <span className="truncate">{l.label}</span> : null}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
       {!collapsed ? (
         <div className="fy-swirl mx-4 mt-auto rounded-[20px] px-4 pb-4 pt-[18px]">
           <span className="grid h-[26px] w-[26px] place-items-center rounded-full bg-[#eef6f1] text-[#071a10]">
             <Flag className="h-[14px] w-[14px]" strokeWidth={2} />
           </span>
-          <p className="mt-3 max-w-[9em] text-[18px] leading-[1.15] tracking-[-0.02em]">Sprint 14 wraps Friday</p>
+          <p className="mt-3 max-w-[9em] text-[18px] leading-[1.15] tracking-[-0.02em]">Workspace progress</p>
           <p className="mt-1.5 text-xs text-[#b9d4c3]">
             {openCount} open tasks · {sprintPct}% shipped
           </p>
@@ -2639,7 +2710,7 @@ const PHONE_IDS: View[] = ["dashboard", "tasks", "calendar"];
 const PHONE_MAIN = NAV.filter((n) => PHONE_IDS.includes(n.id));
 const PHONE_MORE = NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((n) => !PHONE_IDS.includes(n.id)) })).filter((g) => g.items.length > 0);
 
-function TabBar({ view, onGo, openCount }: { view: View; onGo: (v: View) => void; openCount: number }) {
+function TabBar({ view, onGo, openCount, canManage }: { view: View; onGo: (v: View) => void; openCount: number; canManage: boolean }) {
   const [open, setOpen] = useState(false);
   const moreRef = useRef<HTMLButtonElement | null>(null);
   const sheetRef = useRef<HTMLDivElement | null>(null);
@@ -2656,7 +2727,7 @@ function TabBar({ view, onGo, openCount }: { view: View; onGo: (v: View) => void
         moreRef.current?.focus();
       }
       if (e.key === "Tab" && sheetRef.current) {
-        const els = [...sheetRef.current.querySelectorAll<HTMLElement>("button")];
+        const els = [...sheetRef.current.querySelectorAll<HTMLElement>("button, a[href]")];
         const first = els[0];
         const last = els[els.length - 1];
         if (e.shiftKey && document.activeElement === first) {
@@ -2727,6 +2798,28 @@ function TabBar({ view, onGo, openCount }: { view: View; onGo: (v: View) => void
                 <X className="h-[18px] w-[18px]" />
               </button>
             </div>
+            <nav aria-label="Client portal" className="mt-1">
+              <p className="px-3 pb-1.5 pt-2 text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--fy-faint)]">
+                Client portal
+              </p>
+              <ul className="grid gap-0.5">
+                {PORTAL_LINKS.filter((l) => canManage || !l.teamOnly).map((l) => {
+                  const Icon = l.icon;
+                  return (
+                    <li key={l.href}>
+                      <a
+                        href={l.href}
+                        data-sheet-item
+                        className="fy-focus-in flex h-12 w-full items-center gap-3 rounded-[14px] px-3 text-left text-[15px] text-muted-foreground no-underline transition-colors hover:bg-muted hover:text-foreground"
+                      >
+                        <Icon className="h-5 w-5 flex-none" strokeWidth={1.8} />
+                        {l.label}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
             {PHONE_MORE.map((g) => (
               <nav key={g.id} aria-labelledby={`fy-more-${g.id}`} className="mt-1">
                 <p id={`fy-more-${g.id}`} className="px-3 pb-1.5 pt-2 text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--fy-faint)]">
@@ -2845,6 +2938,11 @@ function Tray({ notes, people, onRead, onOpen, onClose, bellRef }: { notes: Noti
         </button>
       </div>
       <ul className="grid gap-1">
+        {notes.length === 0 ? (
+          <li className="p-2.5 text-[13.5px] text-muted-foreground">
+            No activity yet. Approvals, comments and payments will show up here.
+          </li>
+        ) : null}
         {notes.map((n, i) => {
           const p = people.find((x) => x.id === n.who);
           return (
@@ -2870,9 +2968,39 @@ function Tray({ notes, people, onRead, onOpen, onClose, bellRef }: { notes: Noti
 
 /* --------------------------------------------------------------- component */
 
-const mailFor = (name: string, ws: string) => `${slug(name.split(" ")[0] ?? "noah")}@${slug(ws)}.app`;
-
-export default function FernlyDashboard({ accent: accentProp = "#1d7347", workspaceName = "Milestone", userName = "Muhammad Bilal", userAvatar, theme: themeProp = "light", className = "" }: FernlyDashboardProps) {
+export default function FernlyDashboard(props: FernlyDashboardProps) {
+  const {
+    accent: accentProp = "#1d7347",
+    workspaceName = "Milestone",
+    userName = "Workspace owner",
+    userEmail = "",
+    userRole = "Owner",
+    userAvatar,
+    theme: themeProp = "light",
+    className = "",
+    clients = [],
+    initialTasks = [],
+    initialProjects = [],
+    initialTeam = [],
+    people: peopleProp = [],
+    stats: statsProp,
+    weekBars = [],
+    events = [],
+    notices = [],
+    analytics,
+    contributors = [],
+    heatmap = [],
+    teammates = [],
+    profileBio = "",
+    profileTimezone = "UTC",
+    notifications: notificationsProp = [true, true, true, false, false],
+    weekStart: weekStartProp = 1,
+    trackerAccumulatedSeconds = 0,
+    trackerRunningSince = null,
+    canManage = false,
+    canInvite = false,
+    nextReminder = null,
+  } = props;
   const router = useRouter();
   const [loggingOut, setLoggingOut] = useState(false);
   const handleLogout = async () => {
@@ -2892,6 +3020,8 @@ export default function FernlyDashboard({ accent: accentProp = "#1d7347", worksp
     try {
       const saved = window.localStorage.getItem("fernly.sidebar.collapsed");
       if (saved === "true") setSidebarCollapsed(true);
+      const savedTheme = window.localStorage.getItem("milestone.theme");
+      if (savedTheme === "dark" || savedTheme === "light") setTheme(savedTheme);
     } catch {
       // ignore storage issues
     }
@@ -2908,55 +3038,90 @@ export default function FernlyDashboard({ accent: accentProp = "#1d7347", worksp
     });
   };
   const [accent, setAccent] = useState(accentProp);
-  const [weekStart, setWeekStart] = useState<0 | 1>(1);
-  const [profile, setProfile] = useState<Profile>(() => ({ name: userName, email: mailFor(userName, workspaceName), role: "Project Lead", tz: TZS[0], bio: "Shipping calm software with a kind team." }));
-  const seen = useRef({ themeProp, accentProp, userName, workspaceName });
-  useEffect(() => {
-    const p = seen.current;
-    if (p.themeProp !== themeProp) setTheme(themeProp);
-    if (p.accentProp !== accentProp) setAccent(accentProp);
-    if (p.userName !== userName || p.workspaceName !== workspaceName) setProfile((pr) => ({ ...pr, name: userName, email: mailFor(userName, workspaceName) }));
-    seen.current = { themeProp, accentProp, userName, workspaceName };
-  }, [themeProp, accentProp, userName, workspaceName]);
+  const [weekStart, setWeekStart] = useState<0 | 1>(weekStartProp);
+  const [profile, setProfile] = useState<Profile>(() => ({
+    name: userName,
+    email: userEmail,
+    role: userRole,
+    tz: profileTimezone,
+    bio: profileBio,
+  }));
+  const [notifications, setNotifications] = useState<boolean[]>(notificationsProp);
   const me = profile.name;
   const [today] = useState(noon);
   const [view, setView] = useState<View>("dashboard");
   const [query, setQuery] = useState("");
-  const [tasks, setTasks] = useState<Task[]>(SEED_TASKS);
-  const [projects, setProjects] = useState<Project[]>(SEED_PROJECTS);
-  const [team, setTeam] = useState<Member[]>(SEED_TEAM);
-  const [stats, setStats] = useState<Stats>({ total: 24, ended: 10, running: 12, pending: 2 });
-  const [tracker, setTracker] = useState<{ acc: number; since: number | null }>({ acc: 5048, since: null });
-  const [meetingAt, setMeetingAt] = useState<number | null>(null);
+  const [tasks, setTasks] = useState<Task[]>(initialTasks);
+  const [projects, setProjects] = useState<Project[]>(initialProjects);
+  const [team, setTeam] = useState<Member[]>(initialTeam);
+  const [teammateList, setTeammateList] = useState<Teammate[]>(teammates);
+  const stats: Stats =
+    statsProp ?? {
+      total: projects.length,
+      ended: 0,
+      running: projects.length,
+      pending: 0,
+    };
+  const [tracker, setTracker] = useState<{ acc: number; since: number | null }>(
+    () => ({
+      acc: trackerAccumulatedSeconds,
+      since: trackerRunningSince ? Date.parse(trackerRunningSince) : null,
+    }),
+  );
   const [now, setNow] = useState(() => Date.now());
   const [dialog, setDialog] = useState<DialogKind | null>(null);
   const [toast, setToast] = useState<{ id: number; msg: string } | null>(null);
-  const [notes, setNotes] = useState<Notice[]>(NOTICES);
+  const [notes, setNotes] = useState<Notice[]>(notices);
   const [tray, setTray] = useState(false);
   const [fresh, setFresh] = useState<Set<string>>(() => new Set());
   const boardRef = useRef<HTMLElement | null>(null);
   const bellRef = useRef<HTMLButtonElement | null>(null);
   const searchRef = useRef<HTMLInputElement | null>(null);
 
-  const people = useMemo(() => PEOPLE.map((p) => (p.id === ME ? { ...p, name: me, src: userAvatar } : p)), [me, userAvatar]);
+  const people = useMemo<Person[]>(() => {
+    const base = peopleProp.length
+      ? peopleProp
+      : [{ id: ME, name: me, tint: "#f4c9b4", src: userAvatar }];
+    return base.map((p) =>
+      p.id === ME ? { ...p, name: me, src: userAvatar } : p,
+    );
+  }, [peopleProp, me, userAvatar]);
   const q = query.trim().toLowerCase();
-  const dark = false;
+  const dark = theme === "dark";
   const openCount = tasks.filter((t) => t.status !== "done").length;
-  const sprintPct = Math.round((tasks.filter((t) => t.status === "done").length / Math.max(tasks.length, 1)) * 100);
+  const sprintPct = tasks.length
+    ? Math.round(
+        (tasks.filter((t) => t.status === "done").length / tasks.length) * 100,
+      )
+    : 0;
   const unread = notes.some((n) => n.unread);
 
-  const ticking = tracker.since !== null || meetingAt !== null;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        searchRef.current?.focus();
+        searchRef.current?.select();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+
+  const ticking = tracker.since !== null;
   useEffect(() => {
     if (!ticking) return;
     const id = window.setInterval(() => setNow(Date.now()), 250);
     return () => window.clearInterval(id);
   }, [ticking]);
-  const elapsed = Math.floor(tracker.acc + (tracker.since !== null ? Math.max(0, now - tracker.since) / 1000 : 0));
-  const meetingFor = meetingAt !== null ? Math.floor(Math.max(0, now - meetingAt) / 1000) : null;
+  const elapsed = Math.floor(
+    tracker.acc +
+      (tracker.since !== null ? Math.max(0, now - tracker.since) / 1000 : 0),
+  );
 
   useEffect(() => {
     if (!toast) return;
-    const t = window.setTimeout(() => setToast(null), 2800);
+    const t = window.setTimeout(() => setToast(null), 4200);
     return () => window.clearTimeout(t);
   }, [toast]);
 
@@ -2970,26 +3135,112 @@ export default function FernlyDashboard({ accent: accentProp = "#1d7347", worksp
     if (typeof window !== "undefined" && window.matchMedia("(max-width: 1023px)").matches) window.scrollTo({ top: 0 });
   };
 
-  const onTracker = (a: "toggle" | "stop") => {
+  const openDialog = (kind: DialogKind) => {
+    if (kind === "project" && clients.length === 0) {
+      say("Add a client first, then create the project");
+      router.push("/clients");
+      return;
+    }
+    if (kind === "member" && !canInvite) {
+      say("Only the workspace owner can invite people");
+      return;
+    }
+    setDialog(kind);
+  };
+
+  async function api(
+    url: string,
+    init: RequestInit,
+  ): Promise<{ ok: boolean; data: Record<string, unknown>; error?: string }> {
+    try {
+      const res = await fetch(url, {
+        ...init,
+        headers: { "Content-Type": "application/json", ...(init.headers ?? {}) },
+      });
+      const data = (await res.json().catch(() => ({}))) as Record<
+        string,
+        unknown
+      >;
+      if (!res.ok) {
+        return {
+          ok: false,
+          data,
+          error:
+            typeof data.error === "string"
+              ? data.error
+              : "That didn't save. Try again.",
+        };
+      }
+      return { ok: true, data };
+    } catch {
+      return { ok: false, data: {}, error: "Network problem. Try again." };
+    }
+  }
+
+  const onTracker = async (a: "toggle" | "stop") => {
     const t = Date.now();
     setNow(t);
     if (a === "toggle") {
-      setTracker((s) => (s.since !== null ? { acc: s.acc + (t - s.since) / 1000, since: null } : { acc: s.acc, since: t }));
+      const starting = tracker.since === null;
+      setTracker((s) =>
+        s.since !== null
+          ? { acc: s.acc + (t - s.since) / 1000, since: null }
+          : { acc: s.acc, since: t },
+      );
+      const result = await api("/api/time-tracker", {
+        method: "POST",
+        body: JSON.stringify({ action: starting ? "start" : "pause" }),
+      });
+      if (!result.ok) say(result.error ?? "Timer didn't save");
       return;
     }
-    say(elapsed ? `Logged ${hms(elapsed)} to your timesheet` : "Timer is already at zero");
+    const logged = elapsed;
     setTracker({ acc: 0, since: null });
+    const result = await api("/api/time-tracker", {
+      method: "POST",
+      body: JSON.stringify({ action: "stop" }),
+    });
+    if (!result.ok) {
+      say(result.error ?? "Timer didn't save");
+      return;
+    }
+    say(logged ? `Logged ${hms(logged)} to your timesheet` : "Timer is already at zero");
+    router.refresh();
   };
 
-  const onMeeting = () => {
-    if (meetingAt !== null) {
-      setMeetingAt(null);
-      say("Meeting ended");
-    } else {
-      const t = Date.now();
-      setNow(t);
-      setMeetingAt(t);
+  const onTaskMove = async (id: string, status: Status, progress: number) => {
+    const result = await api(`/api/tasks/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ status, progress: Math.round(progress * 100) }),
+    });
+    if (!result.ok) {
+      say(result.error ?? "Task move didn't save");
+      router.refresh();
     }
+  };
+
+  const saveProfile = async (next: Profile): Promise<string | null> => {
+    const result = await api("/api/profile", {
+      method: "PATCH",
+      body: JSON.stringify({
+        name: next.name,
+        email: next.email,
+        bio: next.bio,
+        timezone: next.tz,
+      }),
+    });
+    if (!result.ok) return result.error ?? "Profile didn't save";
+    setProfile(next);
+    router.refresh();
+    return null;
+  };
+
+  const persistSettings = async (patch: Record<string, unknown>) => {
+    const result = await api("/api/profile", {
+      method: "PATCH",
+      body: JSON.stringify(patch),
+    });
+    if (!result.ok) say(result.error ?? "Setting didn't save");
   };
 
   const dialogs: Record<DialogKind, { title: string; submit: string; fields: Field[] }> = {
@@ -2998,15 +3249,40 @@ export default function FernlyDashboard({ accent: accentProp = "#1d7347", worksp
       submit: "Add project",
       fields: [
         { name: "name", label: "Project name", type: "text", value: "" },
-        { name: "due", label: "Due date", type: "date", value: iso(dayOffset(today, 14)), min: iso(today) },
+        {
+          name: "clientId",
+          label: "Client",
+          type: "select",
+          value: clients[0]?.id ?? "",
+          options: clients.map((c) => ({ label: c.name, value: c.id })),
+        },
+        { name: "summary", label: "Summary", type: "text", value: "", required: false },
+        { name: "due", label: "Due date", type: "date", value: iso(dayOffset(today, 14)) },
       ],
     },
     member: {
-      title: "Add a teammate",
-      submit: "Add member",
+      title: "Invite a teammate or client",
+      submit: "Create invite link",
       fields: [
-        { name: "name", label: "Full name", type: "text", value: "" },
-        { name: "task", label: "Working on", type: "text", value: "Onboarding" },
+        { name: "email", label: "Email address", type: "email", value: "" },
+        {
+          name: "role",
+          label: "Invite as",
+          type: "select",
+          value: "member",
+          options: [
+            { label: "Team member", value: "member" },
+            { label: "Client user", value: "client" },
+          ],
+        },
+        {
+          name: "clientId",
+          label: "Client (only for client users)",
+          type: "select",
+          value: clients[0]?.id ?? "",
+          options: clients.map((c) => ({ label: c.name, value: c.id })),
+          required: false,
+        },
       ],
     },
     task: {
@@ -3014,32 +3290,171 @@ export default function FernlyDashboard({ accent: accentProp = "#1d7347", worksp
       submit: "Add task",
       fields: [
         { name: "title", label: "Task title", type: "text", value: "" },
-        { name: "tag", label: "Team", type: "select", value: "Frontend", options: TAGS },
-        { name: "pri", label: "Priority", type: "select", value: "Medium", options: ["High", "Medium", "Low"] },
+        {
+          name: "tag",
+          label: "Team",
+          type: "select",
+          value: "Frontend",
+          options: TAGS.map((t) => ({ label: t, value: t })),
+        },
+        {
+          name: "pri",
+          label: "Priority",
+          type: "select",
+          value: "med",
+          options: [
+            { label: "High", value: "high" },
+            { label: "Medium", value: "med" },
+            { label: "Low", value: "low" },
+          ],
+        },
+        {
+          name: "projectId",
+          label: "Project",
+          type: "select",
+          value: "",
+          options: [
+            { label: "No project", value: "" },
+            ...projects.map((p) => ({ label: p.name, value: p.id })),
+          ],
+          required: false,
+        },
+        { name: "due", label: "Due date", type: "date", value: iso(dayOffset(today, 7)) },
       ],
     },
   };
 
-  const submit = (kind: DialogKind, v: Record<string, string>) => {
-    setDialog(null);
+  const submit = async (
+    kind: DialogKind,
+    v: Record<string, string>,
+  ): Promise<string | null> => {
     if (kind === "project") {
-      const name = v.name.trim().slice(0, 60);
-      const due = Math.max(0, daysBetween(today, parseIso(v.due || iso(dayOffset(today, 14)))));
-      setProjects((p) => [...p, { id: `p${Date.now()}`, name, due, pico: "new" }]);
-      setStats((s) => ({ ...s, total: s.total + 1, pending: s.pending + 1 }));
-      say(`“${name}” added to projects`);
-    } else if (kind === "member") {
-      const name = v.name.trim().slice(0, 40);
-      setTeam((t) => [...t, { id: `m${Date.now()}`, name, tint: TINTS[t.length % TINTS.length], task: v.task.trim() || "Onboarding", state: "pend" }]);
-      say(`${name} joined the team`);
-    } else {
-      const title = v.title.trim().slice(0, 60);
-      const id = `t${Date.now()}`;
-      const pri: Pri = v.pri === "High" ? "high" : v.pri === "Low" ? "low" : "med";
-      setFresh((f) => new Set(f).add(id));
-      setTasks((ts) => [{ id, title, tag: (TAGS.includes(v.tag as Tag) ? v.tag : "Frontend") as Tag, pri, status: "todo", due: 7, who: [ME], prog: 0, notes: 0 }, ...ts]);
-      say(`“${title}” added to To do`);
+      const result = await api("/api/projects", {
+        method: "POST",
+        body: JSON.stringify({
+          name: v.name.trim(),
+          clientId: v.clientId,
+          summary: v.summary?.trim() ?? "",
+          dueDate: v.due,
+        }),
+      });
+      if (!result.ok) return result.error ?? "The project didn't save";
+      const project = result.data.project as {
+        id: string;
+        name: string;
+        dueDate: string;
+        clientId: string;
+      };
+      setProjects((p) => [
+        ...p,
+        {
+          id: project.id,
+          name: project.name,
+          due: daysBetween(today, parseIso(project.dueDate)),
+          pico: "new",
+          href: `/projects/${project.id}`,
+          clientId: project.clientId,
+        },
+      ]);
+      setDialog(null);
+      say(`“${project.name}” added to projects`);
+      router.refresh();
+      return null;
     }
+    if (kind === "member") {
+      const result = await api("/api/invites", {
+        method: "POST",
+        body: JSON.stringify({
+          email: v.email.trim(),
+          role: v.role,
+          clientId: v.role === "client" ? v.clientId : undefined,
+        }),
+      });
+      if (!result.ok) return result.error ?? "The invite didn't save";
+      const invitePath = String(result.data.invitePath ?? "");
+      const inviteUrl = invitePath
+        ? `${window.location.origin}${invitePath}`
+        : "";
+      let copied = false;
+      if (inviteUrl) {
+        try {
+          await navigator.clipboard.writeText(inviteUrl);
+          copied = true;
+        } catch {
+          copied = false;
+        }
+      }
+      const email = v.email.trim();
+      setTeam((t) => [
+        ...t,
+        {
+          id: `invite-${email}`,
+          name: email,
+          tint: TINTS[t.length % TINTS.length],
+          task: "Invite pending",
+          state: "pend",
+        },
+      ]);
+      setTeammateList((t) => [
+        ...t,
+        {
+          id: `invite-${email}`,
+          name: email,
+          role: v.role === "client" ? "Client user (invited)" : "Team member (invited)",
+          dept: v.role === "client" ? "Design" : "Engineering",
+          status: "away",
+          location: "Remote",
+          workload: 0,
+          tint: TINTS[t.length % TINTS.length],
+          task: "Invite pending",
+        },
+      ]);
+      setDialog(null);
+      say(
+        copied
+          ? `Invite link for ${email} copied. Send it to them to join.`
+          : `Invite created for ${email}. Copy the link from Team and invites.`,
+      );
+      router.refresh();
+      return null;
+    }
+    const result = await api("/api/tasks", {
+      method: "POST",
+      body: JSON.stringify({
+        title: v.title.trim(),
+        tag: v.tag,
+        priority: v.pri,
+        dueDate: v.due,
+        projectId: v.projectId || undefined,
+      }),
+    });
+    if (!result.ok) return result.error ?? "The task didn't save";
+    const task = result.data.task as {
+      id: string;
+      title: string;
+      tag: string;
+      priority: Pri;
+      dueDate: string;
+    };
+    setFresh((f) => new Set(f).add(task.id));
+    setTasks((ts) => [
+      {
+        id: task.id,
+        title: task.title,
+        tag: (TAGS.includes(task.tag as Tag) ? task.tag : "Frontend") as Tag,
+        pri: task.priority,
+        status: "todo",
+        due: daysBetween(today, parseIso(task.dueDate)),
+        who: [ME],
+        prog: 0,
+        notes: 0,
+      },
+      ...ts,
+    ]);
+    setDialog(null);
+    say(`“${task.title}” added to To do`);
+    router.refresh();
+    return null;
   };
 
   const rootStyle = { "--fy-a": accent } as CSSProperties;
@@ -3057,6 +3472,7 @@ export default function FernlyDashboard({ accent: accentProp = "#1d7347", worksp
             sprintPct={sprintPct}
             collapsed={sidebarCollapsed}
             onToggle={toggleSidebar}
+            canManage={canManage}
           />
 
           <div className="flex min-w-0 flex-1 flex-col gap-2.5 sm:gap-[14px] lg:min-h-0">
@@ -3159,41 +3575,58 @@ export default function FernlyDashboard({ accent: accentProp = "#1d7347", worksp
                       today={today}
                       elapsed={elapsed}
                       running={tracker.since !== null}
-                      meetingFor={meetingFor}
+                      weekBars={weekBars}
+                      nextReminder={nextReminder}
+                      canManage={canManage}
+                      canInvite={canInvite}
                       onTracker={onTracker}
-                      onMeeting={onMeeting}
-                      onDialog={setDialog}
+                      onDialog={openDialog}
                       onGo={go}
                     />
                   ) : view === "tasks" ? (
-                    <TasksView q={q} tasks={tasks} setTasks={setTasks} people={people} today={today} fresh={fresh} onDialog={setDialog} onToast={say} />
+                    <TasksView q={q} tasks={tasks} setTasks={setTasks} people={people} today={today} fresh={fresh} onDialog={openDialog} onToast={say} onTaskMove={onTaskMove} />
                   ) : view === "calendar" ? (
-                    <CalendarView q={q} people={people} today={today} weekStart={weekStart} />
+                    <CalendarView q={q} people={people} today={today} weekStart={weekStart} events={events} />
                   ) : view === "settings" ? (
                     <SettingsView
                       theme={theme}
-                      onTheme={setTheme}
+                      onTheme={(t) => {
+                        setTheme(t);
+                        try {
+                          window.localStorage.setItem("milestone.theme", t);
+                        } catch {
+                          // ignore storage issues
+                        }
+                        say(`Theme set to ${t}`);
+                      }}
                       accent={accent}
                       onAccent={(hex) => {
                         setAccent(hex);
+                        void persistSettings({ accent: hex });
                         say(`Accent set to ${ACCENTS.find((a) => a.hex === hex)?.label ?? "custom"}`);
                       }}
                       weekStart={weekStart}
                       onWeekStart={(w) => {
                         setWeekStart(w);
+                        void persistSettings({ weekStart: w });
                         say(`Weeks now start on ${w === 1 ? "Monday" : "Sunday"}`);
                       }}
                       profile={profile}
                       userAvatar={userAvatar}
-                      onProfile={setProfile}
+                      notifications={notifications}
+                      onNotifications={(next) => {
+                        setNotifications(next);
+                        void persistSettings({ notifications: next });
+                      }}
+                      onProfile={saveProfile}
                       onLogout={handleLogout}
                       loggingOut={loggingOut}
                       onToast={say}
                     />
                   ) : view === "analytics" ? (
-                    <AnalyticsView onToast={say} />
+                    <AnalyticsView onToast={say} analytics={analytics} contributors={contributors} heatmap={heatmap} />
                   ) : view === "team" ? (
-                    <TeamView q={q} extraMembers={team} onAddMember={() => setDialog("member")} />
+                    <TeamView q={q} members={teammateList} onAddMember={() => openDialog("member")} canAddMember={canInvite} />
                   ) : view === "help" ? (
                     <HelpView q={q} onToast={say} />
                   ) : (
@@ -3205,7 +3638,7 @@ export default function FernlyDashboard({ accent: accentProp = "#1d7347", worksp
           </div>
         </div>
 
-        <TabBar view={view} onGo={go} openCount={openCount} />
+        <TabBar view={view} onGo={go} openCount={openCount} canManage={canManage} />
 
         <AnimatePresence>
           {dialog ? (

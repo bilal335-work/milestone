@@ -3,6 +3,15 @@ import { hashPassword } from "../src/lib/crypto";
 import { buildDemoSeedData, DEMO_ORG_ID } from "../src/lib/demo-data";
 
 export async function seedDemoWorkspace(prisma: PrismaClient): Promise<void> {
+  // Production starts run this on every boot. Only seed once so visitor
+  // changes in the demo workspace are not wiped on restart. Local resets
+  // can force it with FORCE_DEMO_SEED=1 (npm run db:seed:force).
+  const existing = await prisma.organisation.findUnique({
+    where: { id: DEMO_ORG_ID },
+    select: { id: true },
+  });
+  if (existing && process.env.FORCE_DEMO_SEED !== "1") return;
+
   const data = buildDemoSeedData();
 
   const hashedPasswords = await Promise.all(
@@ -15,6 +24,8 @@ export async function seedDemoWorkspace(prisma: PrismaClient): Promise<void> {
 
   // Reset only the fictional demo workspace so real user workspaces stay intact.
   await prisma.$transaction(async (tx) => {
+    await tx.timeEntry.deleteMany({ where: { organisationId: DEMO_ORG_ID } });
+    await tx.task.deleteMany({ where: { organisationId: DEMO_ORG_ID } });
     await tx.auditEntry.deleteMany({ where: { organisationId: DEMO_ORG_ID } });
     await tx.comment.deleteMany({ where: { organisationId: DEMO_ORG_ID } });
     await tx.fileVersion.deleteMany({ where: { organisationId: DEMO_ORG_ID } });
@@ -152,6 +163,37 @@ export async function seedDemoWorkspace(prisma: PrismaClient): Promise<void> {
         },
       });
     }
+
+    const day = (offset: number) => {
+      const d = new Date();
+      d.setDate(d.getDate() + offset);
+      return d.toISOString().slice(0, 10);
+    };
+    const demoTasks = [
+      { id: "task-1", title: "Load final homepage content", tag: "Frontend", priority: "high", status: "progress", dueDate: day(2), progress: 60, projectId: "project-website", assigneeId: "user-member" },
+      { id: "task-2", title: "Check booking flow on mobile", tag: "QA", priority: "high", status: "review", dueDate: day(1), progress: 90, projectId: "project-website", assigneeId: "user-owner" },
+      { id: "task-3", title: "Darker green logo variant", tag: "Design", priority: "med", status: "todo", dueDate: day(4), progress: 0, projectId: "project-brand", assigneeId: "user-member" },
+      { id: "task-4", title: "Agree intake form fields", tag: "Backend", priority: "med", status: "todo", dueDate: day(6), progress: 0, projectId: "project-portal", assigneeId: "user-owner" },
+      { id: "task-5", title: "Homepage design sign-off prep", tag: "Design", priority: "low", status: "done", dueDate: day(-2), progress: 100, projectId: "project-website", assigneeId: "user-member" },
+    ];
+    for (const [index, task] of demoTasks.entries()) {
+      await tx.task.create({
+        data: {
+          ...task,
+          organisationId: DEMO_ORG_ID,
+          sortOrder: index + 1,
+          completedAt: task.status === "done" ? new Date() : null,
+        },
+      });
+    }
+    await tx.timeEntry.create({
+      data: {
+        organisationId: DEMO_ORG_ID,
+        userId: "user-owner",
+        seconds: 5048,
+        closed: false,
+      },
+    });
 
     for (const entry of data.audit) {
       await tx.auditEntry.create({

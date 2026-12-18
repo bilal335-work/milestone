@@ -22,6 +22,8 @@ model Organisation {
   comments     Comment[]
   auditEntries AuditEntry[]
   invites      Invite[]
+  tasks        Task[]
+  timeEntries  TimeEntry[]
 }
 
 model User {
@@ -35,8 +37,15 @@ model User {
   clientId     String?
   client       Client?      @relation(fields: [clientId], references: [id], onDelete: SetNull)
   createdAt    DateTime     @default(now())
+  bio          String       @default("")
+  timezone     String       @default("UTC")
+  accent       String       @default("#1d7347")
+  weekStart    Int          @default(1)
+  notifications String      @default("[true,true,true,false,false]")
   comments     Comment[]
   invitesSent  Invite[]     @relation("InvitedBy")
+  tasks        Task[]       @relation("TaskAssignee")
+  timeEntries  TimeEntry[]
 
   @@index([organisationId])
   @@index([organisationId, clientId])
@@ -91,6 +100,7 @@ model Project {
   deliverables   Deliverable[]
   invoices       Invoice[]
   comments       Comment[]
+  tasks          Task[]
 
   @@index([organisationId])
   @@index([organisationId, clientId])
@@ -139,6 +149,8 @@ model FileVersion {
   sizeKb         Int
   version        Int
   uploadedBy     String
+  mimeType       String       @default("application/octet-stream")
+  data           Bytes?
   uploadedAt     DateTime     @default(now())
 
   @@index([organisationId, deliverableId])
@@ -194,4 +206,42 @@ model AuditEntry {
 
   @@index([organisationId, createdAt])
   @@index([organisationId, clientId, createdAt])
+}
+
+model Task {
+  id             String       @id @default(cuid())
+  organisationId String
+  organisation   Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  projectId      String?
+  project        Project?     @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  assigneeId     String?
+  assignee       User?        @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  title          String
+  tag            String       @default("Frontend")
+  priority       String       @default("med")
+  status         String       @default("todo")
+  dueDate        String
+  progress       Int          @default(0)
+  sortOrder      Int          @default(0)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @default(now())
+  completedAt    DateTime?
+
+  @@index([organisationId, status, sortOrder])
+  @@index([organisationId, assigneeId])
+}
+
+model TimeEntry {
+  id             String       @id @default(cuid())
+  organisationId String
+  organisation   Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  seconds        Int          @default(0)
+  runningSince   DateTime?
+  closed         Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @default(now())
+
+  @@index([organisationId, userId, createdAt])
 }

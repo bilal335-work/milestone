@@ -5,6 +5,13 @@ import StatusBadge from "@/components/StatusBadge";
 import DeliverableActions from "@/components/DeliverableActions";
 import CommentForm from "@/components/CommentForm";
 import MilestoneTrack from "@/components/MilestoneTrack";
+import {
+  MilestoneDoneButton,
+  NewDeliverableForm,
+  NewInvoiceForm,
+  NewMilestoneForm,
+  UploadFileForm,
+} from "@/components/ProjectForms";
 import { CheckIcon, LockIcon, UnlockIcon } from "@/components/Icons";
 import { currentUser } from "@/lib/auth";
 import { allowedTransitions, canDownload, formatMoney, isTeam } from "@/lib/domain";
@@ -83,12 +90,17 @@ export default async function ProjectPage({
                 <div className="milestone-item-meta">
                   <span>Due <span className="mono">{m.dueDate}</span></span>
                   <span>{m.done ? "Done" : current ? "Current" : "To do"}</span>
+                  {isTeam(user) && (
+                    <MilestoneDoneButton milestoneId={m.id} done={m.done} />
+                  )}
                 </div>
               </div>
             );
           })}
         </div>
       )}
+
+      {isTeam(user) && <NewMilestoneForm projectId={project.id} />}
 
       <h2>Deliverables</h2>
       {deliverables.length === 0 ? (
@@ -144,10 +156,13 @@ export default async function ProjectPage({
                             </td>
                             <td>
                               {downloadable ? (
-                                <span className="access-note">
+                                <a
+                                  className="access-note"
+                                  href={`/api/files/${f.id}/download`}
+                                >
                                   <UnlockIcon size={12} />
-                                  Download available (demo)
-                                </span>
+                                  Download
+                                </a>
                               ) : (
                                 <span className="access-note">
                                   <LockIcon size={12} />
@@ -190,10 +205,21 @@ export default async function ProjectPage({
                   deliverableId={d.id}
                   transitions={allowedTransitions(user, project, d)}
                 />
+                {isTeam(user) && <UploadFileForm deliverableId={d.id} />}
+                <div className="comment-form-wrap">
+                  <CommentForm projectId={project.id} deliverableId={d.id} />
+                </div>
               </section>
             );
           })}
         </div>
+      )}
+
+      {isTeam(user) && (
+        <>
+          <NewDeliverableForm projectId={project.id} invoices={invoices} />
+          <NewInvoiceForm projectId={project.id} />
+        </>
       )}
 
       <h2>Comments</h2>

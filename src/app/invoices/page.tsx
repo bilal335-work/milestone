@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import Shell from "@/components/Shell";
 import PayInvoiceButton from "@/components/PayInvoiceButton";
+import { NewInvoiceForm } from "@/components/ProjectForms";
 import { currentUser } from "@/lib/auth";
 import { formatMoney, isTeam } from "@/lib/domain";
 import {
@@ -121,6 +122,15 @@ export default async function InvoicesPage() {
               </article>
             );
           })}
+        </div>
+      )}
+
+      {isTeam(user) && projects.length > 0 && (
+        <NewInvoiceForm projects={projects} />
+      )}
+      {isTeam(user) && projects.length === 0 && (
+        <div className="empty">
+          Add a client and a project first, then you can raise invoices here.
         </div>
       )}
 

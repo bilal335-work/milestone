@@ -316,3 +316,34 @@ export const STATUS_LABELS: Record<DeliverableStatus, string> = {
   changes_requested: "Changes requested",
   approved: "Approved",
 };
+
+export type TaskStatus = "todo" | "progress" | "review" | "done";
+export type TaskPriority = "high" | "med" | "low";
+
+export interface WorkspaceTask {
+  id: string;
+  organisationId: string;
+  projectId?: string;
+  assigneeId?: string;
+  title: string;
+  tag: string;
+  priority: TaskPriority;
+  status: TaskStatus;
+  dueDate: string;
+  progress: number;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+  completedAt?: string;
+}
+
+export interface UserSettings {
+  name: string;
+  email: string;
+  role: Role;
+  bio: string;
+  timezone: string;
+  accent: string;
+  weekStart: 0 | 1;
+  notifications: boolean[];
+}

@@ -4,8 +4,21 @@ import { canDownload } from "@/lib/domain";
 import { signupOwner } from "@/lib/accounts";
 import {
   addComment,
+  addDeliverableFile,
   createClient,
+  createDeliverable,
+  createInvoice,
+  createMilestone,
   createProject,
+  createTask,
+  getFileForDownload,
+  getTimeTracker,
+  getUserSettings,
+  listTasks,
+  setMilestoneDone,
+  setTimeTracker,
+  updateTask,
+  updateUserSettings,
   getProjectDetail,
   payInvoiceDemo,
   transitionDeliverable,
@@ -286,5 +299,238 @@ describe("demo payment and the payment gate", () => {
     const result = await payInvoiceDemo(fernClient, "inv-1001");
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.status).toBe(400);
+  });
+});
+
+describe("real workspace creation flows", () => {
+  it("lets a fresh owner add clients and projects up to the free caps, then upgrade", async () => {
+    const signup = await signupOwner({
+      name: "QA Owner",
+      organisationName: "QA Test Studio",
+      email: "qa-owner@teststudio.dev",
+      password: "qa-password-123",
+    });
+    expect(signup.ok).toBe(true);
+    if (!signup.ok) return;
+    const owner = signup.value.user;
+
+    const alpha = await createClient(owner, {
+      name: "Alpha Corp",
+      contactName: "Alpha Contact",
+      contactEmail: "alpha@example.com",
+    });
+    const beta = await createClient(owner, {
+      name: "Beta Studio",
+      contactName: "Beta Contact",
+      contactEmail: "beta@example.com",
+    });
+    expect(alpha.ok && beta.ok).toBe(true);
+    const thirdClient = await createClient(owner, {
+      name: "Gamma Ltd",
+      contactName: "Gamma Contact",
+      contactEmail: "gamma@example.com",
+    });
+    expect(thirdClient.ok).toBe(false);
+    if (!alpha.ok || !beta.ok) return;
+
+    for (const name of ["Project One", "Project Two", "Project Three"]) {
+      const created = await createProject(owner, {
+        name,
+        clientId: alpha.value.id,
+        summary: "",
+        dueDate: "2027-03-01",
+      });
+      expect(created.ok).toBe(true);
+    }
+    const fourth = await createProject(owner, {
+      name: "Project Four",
+      clientId: beta.value.id,
+      summary: "",
+      dueDate: "2027-03-01",
+    });
+    expect(fourth.ok).toBe(false);
+
+    const upgrade = await upgradePlanDemo(owner);
+    expect(upgrade.ok).toBe(true);
+    const fourthAfterUpgrade = await createProject(owner, {
+      name: "Project Four",
+      clientId: beta.value.id,
+      summary: "",
+      dueDate: "2027-03-01",
+    });
+    expect(fourthAfterUpgrade.ok).toBe(true);
+  });
+
+  it("raises invoices and final deliverables, and gates the real file bytes", async () => {
+    const { owner, harbourClient } = await users();
+    const invoice = await createInvoice(owner, "project-website", {
+      description: "Final handover",
+      amountCents: 50000,
+      currency: "GBP",
+      dueDate: "2027-01-15",
+    });
+    expect(invoice.ok).toBe(true);
+    if (!invoice.ok) return;
+    expect(invoice.value.number).toMatch(/^INV-\d+$/);
+
+    const unlinkedFinal = await createDeliverable(owner, "project-website", {
+      title: "Final archive",
+      description: "",
+      isFinal: true,
+    });
+    expect(unlinkedFinal.ok).toBe(false);
+
+    const deliverable = await createDeliverable(owner, "project-website", {
+      title: "Final archive",
+      description: "Everything, zipped.",
+      isFinal: true,
+      invoiceId: invoice.value.id,
+      file: {
+        fileName: "final.txt",
+        mimeType: "text/plain",
+        data: Buffer.from("real file contents", "utf8"),
+      },
+    });
+    expect(deliverable.ok).toBe(true);
+    if (!deliverable.ok) return;
+    const fileId = deliverable.value.files[0].id;
+
+    const locked = await getFileForDownload(harbourClient, fileId);
+    expect(locked.ok).toBe(false);
+    if (!locked.ok) expect(locked.status).toBe(403);
+
+    const paid = await payInvoiceDemo(harbourClient, invoice.value.id);
+    expect(paid.ok).toBe(true);
+
+    const unlocked = await getFileForDownload(harbourClient, fileId);
+    expect(unlocked.ok).toBe(true);
+    if (unlocked.ok) {
+      expect(unlocked.data.toString("utf8")).toBe("real file contents");
+      expect(unlocked.fileName).toBe("final.txt");
+    }
+  });
+
+  it("adds milestones and only lets the team toggle them", async () => {
+    const { owner, harbourClient } = await users();
+    const created = await createMilestone(owner, "project-website", {
+      title: "Client training",
+      dueDate: "2027-01-12",
+    });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+
+    const byClient = await setMilestoneDone(harbourClient, created.value.id, true);
+    expect(byClient.ok).toBe(false);
+
+    const done = await setMilestoneDone(owner, created.value.id, true);
+    expect(done.ok).toBe(true);
+    if (done.ok) expect(done.value.done).toBe(true);
+  });
+
+  it("persists tasks and scopes them away from other clients", async () => {
+    const { owner, harbourClient, fernClient } = await users();
+    const created = await createTask(owner, {
+      title: "Fern label proof",
+      tag: "Design",
+      priority: "high",
+      dueDate: "2027-01-05",
+      projectId: "project-brand",
+    });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+
+    expect(
+      (await listTasks(harbourClient)).some((t) => t.id === created.value.id),
+    ).toBe(false);
+    expect(
+      (await listTasks(fernClient)).some((t) => t.id === created.value.id),
+    ).toBe(true);
+
+    const moved = await updateTask(owner, created.value.id, {
+      status: "done",
+      progress: 100,
+    });
+    expect(moved.ok).toBe(true);
+    if (moved.ok) {
+      expect(moved.value.status).toBe("done");
+      expect(moved.value.completedAt).toBeTruthy();
+    }
+  });
+
+  it("persists the time tracker and user settings", async () => {
+    const { owner } = await users();
+    const started = await setTimeTracker(owner, "start");
+    expect(started.ok).toBe(true);
+    if (started.ok) expect(started.value.runningSince).toBeTruthy();
+
+    const paused = await setTimeTracker(owner, "pause");
+    expect(paused.ok).toBe(true);
+    if (paused.ok) expect(paused.value.runningSince).toBeNull();
+
+    const stopped = await setTimeTracker(owner, "stop");
+    expect(stopped.ok).toBe(true);
+    const after = await getTimeTracker(owner);
+    expect(after.accumulatedSeconds).toBe(0);
+    expect(after.runningSince).toBeNull();
+
+    const saved = await updateUserSettings(owner, {
+      bio: "Building client portals.",
+      timezone: "Asia/Karachi",
+      accent: "#0f766e",
+      weekStart: 1,
+      notifications: [true, false, true, false, true],
+    });
+    expect(saved.ok).toBe(true);
+    const settings = await getUserSettings(owner);
+    expect(settings.bio).toBe("Building client portals.");
+    expect(settings.timezone).toBe("Asia/Karachi");
+    expect(settings.notifications).toEqual([true, false, true, false, true]);
+
+    const clash = await updateUserSettings(owner, {
+      email: "member@demo.milestone.app",
+    });
+    expect(clash.ok).toBe(false);
+  });
+
+  it("versions uploaded files and hides them from other workspaces", async () => {
+    const { owner } = await users();
+    const deliverable = await createDeliverable(owner, "project-website", {
+      title: "Draft pack",
+      description: "",
+      isFinal: false,
+      file: {
+        fileName: "draft-v1.txt",
+        mimeType: "text/plain",
+        data: Buffer.from("v1", "utf8"),
+      },
+    });
+    expect(deliverable.ok).toBe(true);
+    if (!deliverable.ok) return;
+
+    const updated = await addDeliverableFile(owner, deliverable.value.id, {
+      fileName: "draft-v2.txt",
+      mimeType: "text/plain",
+      data: Buffer.from("v2", "utf8"),
+    });
+    expect(updated.ok).toBe(true);
+    if (updated.ok) {
+      expect(updated.value.files[0].version).toBe(2);
+      expect(updated.value.files[0].fileName).toBe("draft-v2.txt");
+    }
+
+    const other = await signupOwner({
+      name: "Other Owner",
+      organisationName: "Other Studio",
+      email: "other@teststudio.dev",
+      password: "other-password-123",
+    });
+    expect(other.ok).toBe(true);
+    if (!other.ok || !updated.ok) return;
+    const hidden = await getFileForDownload(
+      other.value.user,
+      updated.value.files[0].id,
+    );
+    expect(hidden.ok).toBe(false);
+    if (!hidden.ok) expect(hidden.status).toBe(404);
   });
 });

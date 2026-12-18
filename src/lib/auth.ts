@@ -1,6 +1,6 @@
 // Signed httpOnly session cookies and password verification against the database.
 
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { verifyPassword } from "./crypto";
 import { User } from "./domain";
@@ -8,9 +8,21 @@ import { findUserAuthByEmail, findUserById } from "./store";
 
 const COOKIE = "milestone_session";
 
+let ephemeralSecret: string | null = null;
+
 function secret(): string {
-  return process.env.SESSION_SECRET ?? "milestone-dev-secret-change-me";
+  if (process.env.SESSION_SECRET) return process.env.SESSION_SECRET;
+  if (process.env.NODE_ENV === "production") {
+    // Never sign production sessions with a known fallback. An ephemeral
+    // secret keeps the app up but sessions reset on restart until a real
+    // SESSION_SECRET is set in the host environment.
+    ephemeralSecret ??= randomBytes(32).toString("hex");
+    return ephemeralSecret;
+  }
+  return "milestone-dev-secret-change-me";
 }
+
+const SESSION_MAX_AGE_MS = 60 * 60 * 24 * 7 * 1000;
 
 function sign(payload: string): string {
   return createHmac("sha256", secret()).update(payload).digest("base64url");
@@ -33,7 +45,15 @@ export function readSessionToken(token: string | undefined): string | null {
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
   try {
     const data = JSON.parse(Buffer.from(payload, "base64url").toString());
-    return typeof data.userId === "string" ? data.userId : null;
+    if (typeof data.userId !== "string") return null;
+    if (
+      typeof data.issuedAt !== "number" ||
+      Date.now() - data.issuedAt > SESSION_MAX_AGE_MS ||
+      data.issuedAt > Date.now() + 60_000
+    ) {
+      return null;
+    }
+    return data.userId;
   } catch {
     return null;
   }
@@ -54,7 +74,9 @@ export async function setSessionCookie(userId: string): Promise<void> {
   jar.set(COOKIE, createSessionToken(userId), {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NEXT_PUBLIC_APP_URL?.startsWith("https://") ?? false,
+    secure:
+      process.env.NODE_ENV === "production" ||
+      (process.env.NEXT_PUBLIC_APP_URL?.startsWith("https://") ?? false),
     path: "/",
     maxAge: 60 * 60 * 24 * 7,
   });
