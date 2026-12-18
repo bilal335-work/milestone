@@ -114,12 +114,23 @@ export function FernlySidebar({
             <Link
               href="/dashboard"
               prefetch={true}
-              title={workspaceName}
-              className="fy-focus flex min-w-0 flex-1 items-center gap-2 rounded-xl text-foreground no-underline hover:text-foreground"
+              title={
+                workspaceName && workspaceName !== "Milestone"
+                  ? `Milestone · ${workspaceName}`
+                  : "Milestone"
+              }
+              className="fy-focus flex min-w-0 flex-1 items-center gap-2.5 rounded-xl text-foreground no-underline hover:text-foreground"
             >
               <FernlyLogo className="h-8 w-8 flex-none text-[var(--fy-mark)]" />
-              <span className="min-w-0 text-[15.5px] font-semibold leading-[1.15] tracking-[-0.025em]">
-                {workspaceName}
+              <span className="flex min-w-0 flex-col">
+                <span className="truncate text-[17px] font-semibold leading-[1.1] tracking-[-0.03em]">
+                  Milestone
+                </span>
+                {workspaceName && workspaceName !== "Milestone" ? (
+                  <span className="mt-0.5 truncate text-[11px] font-medium leading-tight text-muted-foreground">
+                    {workspaceName}
+                  </span>
+                ) : null}
               </span>
             </Link>
             <button
@@ -136,7 +147,7 @@ export function FernlySidebar({
         )}
       </div>
 
-      <div className={`fy-scroll relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain ${collapsed ? "mt-5" : "mt-5"}`}>
+      <div className="fy-noscroll relative mt-4 min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain pb-2 pt-2">
         <span
           ref={scope}
           aria-hidden="true"
