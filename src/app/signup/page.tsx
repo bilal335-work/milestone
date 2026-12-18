@@ -29,6 +29,7 @@ export default function SignupPage() {
         organisationName: organisationName.trim(),
         email: email.trim(),
         password,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         }),
       });
     } catch {

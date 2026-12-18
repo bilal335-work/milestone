@@ -15,6 +15,16 @@ import { Result, toDomainOrg, toDomainUser } from "./store";
 
 const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
+function validTimezone(value?: string): string {
+  if (!value) return "UTC";
+  try {
+    Intl.DateTimeFormat("en-GB", { timeZone: value });
+    return value;
+  } catch {
+    return "UTC";
+  }
+}
+
 export interface InviteSummary {
   id: string;
   email: string;
@@ -41,6 +51,7 @@ export async function signupOwner(input: {
   organisationName: string;
   email: string;
   password: string;
+  timezone?: string;
 }): Promise<Result<{ user: User; organisation: Organisation }>> {
   const email = input.email.trim().toLowerCase();
   const existing = await prisma.user.findUnique({ where: { email } });
@@ -67,6 +78,7 @@ export async function signupOwner(input: {
         email,
         passwordHash,
         role: "owner",
+        timezone: validTimezone(input.timezone),
       },
     });
     await tx.auditEntry.create({

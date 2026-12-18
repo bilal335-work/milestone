@@ -15,6 +15,7 @@ const schema = z.object({
     .string()
     .min(8, "Use a password of at least 8 characters.")
     .max(200),
+  timezone: z.string().trim().max(60).optional(),
 });
 
 export async function POST(request: Request) {

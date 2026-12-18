@@ -2563,7 +2563,7 @@ function Sidebar({
       initial={{ opacity: 0, x: -24 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.6, ease: E_OUT }}
-      className={`fy-scroll hidden h-full flex-none flex-col overflow-y-auto overflow-x-hidden overscroll-contain rounded-[26px] bg-muted pb-[18px] pt-[20px] transition-[width] duration-300 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] lg:flex ${
+      className={`fy-noscroll hidden h-full flex-none flex-col overflow-y-auto overflow-x-hidden overscroll-contain rounded-[26px] bg-muted pb-[18px] pt-[20px] transition-[width] duration-300 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] lg:flex ${
         collapsed ? "w-[78px]" : "w-[228px] xl:w-[252px]"
       }`}
     >

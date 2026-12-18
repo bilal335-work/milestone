@@ -1153,6 +1153,17 @@ export async function updateTask(
         status === "done" ? (row.completedAt ?? new Date()) : null,
     },
   });
+  if (status === "done" && row.status !== "done") {
+    await prisma.auditEntry.create({
+      data: {
+        organisationId: user.organisationId,
+        clientId: row.project?.clientId,
+        actorName: user.name,
+        action: "task.completed",
+        detail: `${user.name} completed ${row.title}`,
+      },
+    });
+  }
   return { ok: true, value: toDomainTask(updated) };
 }
 

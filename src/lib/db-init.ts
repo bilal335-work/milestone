@@ -1,3 +1,5 @@
+import { mkdirSync } from "node:fs";
+import { dirname } from "node:path";
 import { prisma } from "./db";
 
 // Hostinger's Next.js preset runs the standalone server directly and never
@@ -204,6 +206,17 @@ let initPromise: Promise<void> | null = null;
 
 export function initDatabase(): Promise<void> {
   initPromise ??= (async () => {
+    // Production DATABASE_URL points at an absolute path outside the
+    // release folder (Hostinger replaces that folder on every deploy, which
+    // would wipe the database). Make sure its directory exists.
+    const url = process.env.DATABASE_URL ?? "";
+    if (url.startsWith("file:/")) {
+      try {
+        mkdirSync(dirname(url.slice("file:".length)), { recursive: true });
+      } catch {
+        // Prisma will surface a clear error if the path is not writable.
+      }
+    }
     for (const statement of CREATE_TABLES) {
       await prisma.$executeRawUnsafe(statement);
     }
