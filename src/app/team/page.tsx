@@ -6,8 +6,8 @@ import InviteForm from "@/components/InviteForm";
 import RevokeInviteButton from "@/components/RevokeInviteButton";
 import NewInviteLinkButton from "@/components/NewInviteLinkButton";
 import { PortalSearchItem, PortalStatusChip } from "@/components/PortalUI";
+import { FERNLY_TINTS } from "@/lib/fernly";
 import {
-  FERNLY_TINTS,
   FernlyAvatar,
   FernlyCard,
   FernlyEmpty,

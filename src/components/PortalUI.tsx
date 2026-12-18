@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, Plus } from "lucide-react";
-import { FERNLY_E_OUT } from "@/components/ui/fernly-shared";
+import { FERNLY_E_OUT } from "@/lib/fernly";
 import { usePortalSearch } from "./PortalFrame";
 
 export function PortalCollapsible({

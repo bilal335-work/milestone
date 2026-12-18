@@ -20,8 +20,8 @@ import {
   UploadFileForm,
 } from "@/components/ProjectForms";
 import { PortalStatusChip } from "@/components/PortalUI";
+import { FERNLY_TINTS } from "@/lib/fernly";
 import {
-  FERNLY_TINTS,
   FernlyAvatar,
   FernlyCard,
   FernlyEmpty,

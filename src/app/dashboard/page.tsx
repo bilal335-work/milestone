@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import DashboardClient from "@/components/DashboardClient";
-import { fernlyDashboardHref, isFernlyView } from "@/components/ui/fernly-shared";
+import { fernlyDashboardHref, isFernlyView } from "@/lib/fernly";
 import { loadDashboardProps } from "@/lib/dashboard-data";
 
 export const dynamic = "force-dynamic";

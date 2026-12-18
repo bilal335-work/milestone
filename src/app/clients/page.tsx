@@ -4,8 +4,8 @@ import { Briefcase, Mail, UserPlus } from "lucide-react";
 import Shell from "@/components/Shell";
 import NewClientForm from "@/components/NewClientForm";
 import { PortalSearchItem } from "@/components/PortalUI";
+import { FERNLY_TINTS } from "@/lib/fernly";
 import {
-  FERNLY_TINTS,
   FernlyAvatar,
   FernlyCard,
   FernlyEmpty,

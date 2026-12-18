@@ -11,7 +11,7 @@ import {
   fernlyAgoLabel,
   type FernlyNotice,
   type FernlyPerson,
-} from "@/components/ui/fernly-shared";
+} from "@/lib/fernly";
 import PortalFrame from "./PortalFrame";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
